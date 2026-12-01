@@ -1,0 +1,3140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>房地产大亨 · 角色版</title>
+<style>
+  :root {
+    --bg: #0f111a;
+    --panel: rgba(30, 35, 52, 0.72);
+    --panel-border: rgba(99, 102, 241, 0.18);
+    --panel-border-hover: rgba(99, 102, 241, 0.45);
+    --text: #e8eaf0;
+    --text-dim: #8b94a7;
+    --text-faint: #6b7280;
+    --primary: #6366f1;
+    --primary-light: #818cf8;
+    --accent: #7dd3fc;
+    --gold: #fbbf24;
+    --green: #4ade80;
+    --red: #f87171;
+    --purple: #a78bfa;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.35);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+
+  body {
+    margin: 0;
+    padding: 24px 20px 60px;
+    font-family: "Microsoft YaHei", "PingFang SC", -apple-system, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1200px 600px at 50% -10%, rgba(99,102,241,0.12), transparent 60%),
+      radial-gradient(900px 500px at 100% 100%, rgba(168,85,247,0.08), transparent 60%),
+      linear-gradient(180deg, #0f111a 0%, #0c0e16 100%);
+    background-attachment: fixed;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(99,102,241,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(99,102,241,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black, transparent 70%);
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #app { width: 100%; max-width: 1250px; position: relative; z-index: 1; }
+
+  h1 {
+    font-size: 26px; margin: 0 0 6px; letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #7dd3fc, #a5b4fc 60%, #c4b5fd);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent; display: inline-block;
+  }
+  .sub { color: var(--text-dim); font-size: 13px; margin-bottom: 20px; line-height: 1.6; }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.03);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: border-color 0.25s, box-shadow 0.25s;
+    animation: fadeInUp 0.4s ease both;
+  }
+  .panel:hover { border-color: var(--panel-border-hover); box-shadow: 0 6px 32px rgba(99,102,241,0.1); }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .panel h2 {
+    font-size: 15px; margin: 0 0 12px; color: #c7d2fe;
+    display: flex; align-items: center; gap: 8px;
+    font-weight: 600; letter-spacing: 0.3px;
+  }
+  .panel h2::before {
+    content: ""; width: 3px; height: 16px; border-radius: 2px;
+    background: linear-gradient(180deg, #818cf8, #6366f1 50%, #4f46e5);
+    box-shadow: 0 0 8px rgba(99,102,241,0.6);
+    flex-shrink: 0;
+  }
+
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; }
+  .stat {
+    flex: 1; min-width: 110px;
+    background: linear-gradient(160deg, rgba(40,46,66,0.9), rgba(26,30,44,0.9));
+    border: 1px solid rgba(99,102,241,0.12);
+    border-radius: 10px; padding: 12px 14px;
+    position: relative; overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .stat::after {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(99,102,241,0.6), transparent);
+    opacity: 0.7;
+  }
+  .stat:hover { transform: translateY(-2px); border-color: rgba(99,102,241,0.3); }
+  .stat .label { font-size: 12px; color: var(--text-dim); letter-spacing: 0.5px; }
+  .stat .value {
+    font-size: 20px; font-weight: 700; margin-top: 6px;
+    font-variant-numeric: tabular-nums; letter-spacing: 0.3px;
+  }
+  .pos { color: var(--green); text-shadow: 0 0 16px rgba(74,222,128,0.35); }
+  .neg { color: var(--red); text-shadow: 0 0 16px rgba(248,113,113,0.35); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(99,102,241,0.08); }
+  th { color: var(--text-dim); font-weight: 500; font-size: 12px; background: rgba(99,102,241,0.04); }
+  tbody tr { transition: background 0.15s; }
+  tbody tr:hover { background: rgba(99,102,241,0.06); }
+  tbody tr:last-child td { border-bottom: none; }
+  .known { color: #93c5fd; font-size: 12.5px; }
+  .est { color: #c4b5fd; font-size: 12.5px; }
+  .good-deal { color: var(--green); font-weight: bold; }
+  .bad-deal { color: var(--red); }
+  .locked-cell { color: #6b7280; font-style: italic; }
+
+  button {
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    color: white; border: none;
+    padding: 8px 14px; border-radius: 8px; cursor: pointer;
+    font-size: 13px; font-family: inherit; font-weight: 500; letter-spacing: 0.3px;
+    transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+    box-shadow: 0 2px 8px rgba(79,70,229,0.35);
+  }
+  button:hover:not(:disabled) {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(99,102,241,0.5);
+  }
+  button:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+  button:disabled { background: #2a2f42; color: #5b6275; cursor: not-allowed; box-shadow: none; filter: none; }
+  button.danger { background: linear-gradient(135deg, #dc2626, #b91c1c); box-shadow: 0 2px 8px rgba(220,38,38,0.35); }
+  button.danger:hover:not(:disabled) { box-shadow: 0 4px 16px rgba(220,38,38,0.5); }
+  button.ghost { background: transparent; border: 1px solid rgba(99,102,241,0.35); box-shadow: none; }
+  button.ghost:hover:not(:disabled) { background: rgba(99,102,241,0.12); border-color: rgba(99,102,241,0.6); box-shadow: none; }
+  button.tiny { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+  button.success { background: linear-gradient(135deg, #16a34a, #15803d); box-shadow: 0 2px 8px rgba(22,163,74,0.35); }
+  button.success:hover:not(:disabled) { box-shadow: 0 4px 16px rgba(34,197,94,0.5); }
+  button.buy { background: linear-gradient(135deg, #d97706, #b45309); box-shadow: 0 2px 8px rgba(217,119,6,0.35); }
+  button.buy:hover:not(:disabled) { box-shadow: 0 4px 16px rgba(245,158,11,0.5); }
+
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .log {
+    background: rgba(10,12,20,0.6);
+    border: 1px solid rgba(99,102,241,0.1);
+    border-radius: 10px; padding: 12px 14px;
+    height: 170px; overflow-y: auto;
+    font-size: 12.5px;
+    font-family: "JetBrains Mono", Consolas, "Courier New", monospace;
+    line-height: 1.7;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(99,102,241,0.4) transparent;
+  }
+  .log::-webkit-scrollbar { width: 6px; }
+  .log::-webkit-scrollbar-track { background: transparent; }
+  .log::-webkit-scrollbar-thumb { background: rgba(99,102,241,0.4); border-radius: 3px; }
+  .log::-webkit-scrollbar-thumb:hover { background: rgba(99,102,241,0.6); }
+  .log div { margin-bottom: 3px; animation: logIn 0.25s ease; }
+  @keyframes logIn { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: translateX(0); } }
+  .log .ok { color: var(--green); }
+  .log .warn { color: var(--gold); }
+  .log .err { color: var(--red); }
+  .log .info { color: #93c5fd; }
+
+  label { font-size: 13px; color: #c3cad9; display: flex; align-items: center; gap: 5px; }
+  input[type="number"], select {
+    background: rgba(18,22,34,0.9); color: var(--text);
+    border: 1px solid #3a4155; border-radius: 6px;
+    padding: 6px 9px; font-family: inherit; font-size: 13px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input[type="number"]:focus, select:focus {
+    outline: none; border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+  }
+  .hint { font-size: 12px; color: var(--text-faint); }
+
+  .news-item {
+    padding: 10px 14px; margin-bottom: 8px; border-radius: 8px;
+    font-size: 13px; line-height: 1.55;
+    border-left: 3px solid;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .news-item:hover { transform: translateX(3px); box-shadow: 0 2px 12px rgba(0,0,0,0.25); }
+  .news-item.pos { background: linear-gradient(90deg, rgba(34,197,94,0.14), rgba(34,197,94,0.03)); color: #86efac; border-left-color: #22c55e; }
+  .news-item.neg { background: linear-gradient(90deg, rgba(239,68,68,0.16), rgba(239,68,68,0.03)); color: #fca5a5; border-left-color: #ef4444; }
+  .news-item.neutral { background: linear-gradient(90deg, rgba(100,116,139,0.16), rgba(100,116,139,0.03)); color: #cbd5e1; border-left-color: #64748b; }
+  .news-item.rumor { background: linear-gradient(90deg, rgba(168,85,247,0.16), rgba(168,85,247,0.03)); color: #d8b4fe; border-left-color: #a855f7; }
+  .news-item.locked { background: rgba(100,116,139,0.06); color: #6b7280; border-left-color: #4b5563; font-style: italic; }
+  .news-item .impact { font-size: 12px; opacity: 0.85; margin-left: 6px; }
+  .news-item .tax-badge {
+    display: inline-block; background: rgba(251,191,36,0.15); color: var(--gold);
+    padding: 1px 7px; border-radius: 4px; font-size: 11px; margin-left: 6px;
+    border: 1px solid rgba(251,191,36,0.25);
+  }
+
+  .builder-card {
+    background: linear-gradient(160deg, rgba(40,46,66,0.85), rgba(26,30,44,0.85));
+    border: 2px solid rgba(99,102,241,0.15);
+    border-radius: 10px; padding: 12px 14px;
+    cursor: pointer; transition: all 0.2s;
+    min-width: 200px; flex: 1; position: relative;
+  }
+  .builder-card:hover { border-color: rgba(99,102,241,0.6); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(99,102,241,0.2); }
+  .builder-card.selected {
+    border-color: var(--primary);
+    background: linear-gradient(160deg, rgba(99,102,241,0.18), rgba(79,70,229,0.08));
+    box-shadow: 0 0 0 1px rgba(99,102,241,0.4), 0 8px 24px rgba(99,102,241,0.25);
+  }
+  .builder-card.selected::before {
+    content: "✓"; position: absolute; top: 8px; right: 10px;
+    width: 20px; height: 20px; line-height: 20px; text-align: center;
+    background: var(--primary); color: white; border-radius: 50%; font-size: 12px; font-weight: bold;
+  }
+  .builder-card h3 { margin: 0 0 6px; font-size: 14px; color: #a5b4fc; }
+  .builder-card .cond { font-size: 12px; color: #cbd5e1; line-height: 1.55; }
+
+  .house-card {
+    background: linear-gradient(160deg, rgba(40,46,66,0.7), rgba(26,30,44,0.7));
+    border-radius: 8px; padding: 10px 12px;
+    margin-bottom: 6px; font-size: 12.5px; line-height: 1.55;
+    border-left: 3px solid var(--primary);
+    transition: transform 0.15s;
+  }
+  .house-card:hover { transform: translateX(3px); }
+  .house-card.building { border-left-color: var(--gold); }
+  .house-card.completed { border-left-color: #22c55e; }
+  .house-card.scandal { border-left-color: #dc2626; background: linear-gradient(160deg, rgba(60,20,20,0.7), rgba(40,16,16,0.7)); }
+
+  .loan-card {
+    background: linear-gradient(160deg, rgba(40,46,66,0.7), rgba(26,30,44,0.7));
+    border-radius: 8px; padding: 10px 14px;
+    margin-bottom: 6px; font-size: 12.5px; line-height: 1.55;
+    border-left: 3px solid var(--primary);
+  }
+  .loan-card.preparing { border-left-color: var(--gold); }
+  .loan-card.active { border-left-color: var(--red); }
+  .loan-card.repaid { border-left-color: var(--green); opacity: 0.55; }
+
+  .land-card {
+    background: linear-gradient(160deg, rgba(40,46,66,0.7), rgba(26,30,44,0.7));
+    border-radius: 8px; padding: 12px 14px;
+    margin-bottom: 8px; font-size: 13px;
+  }
+  .land-card .info { flex: 1; line-height: 1.65; }
+  .land-card .offer {
+    margin-top: 10px; padding: 10px 12px; border-radius: 8px;
+    background: rgba(60,20,20,0.5);
+    display: flex; align-items: center; gap: 10px;
+    border-left: 3px solid #ef4444; font-size: 13px;
+    flex-wrap: wrap;
+  }
+  .land-card .offer .price { color: var(--red); font-weight: bold; font-size: 15px; }
+
+  .item-card {
+    background: linear-gradient(160deg, rgba(40,46,66,0.7), rgba(26,30,44,0.7));
+    border-radius: 10px; padding: 14px 16px;
+    border-left: 3px solid #d97706;
+    display: flex; align-items: center; gap: 14px;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .item-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(217,119,6,0.15); }
+  .item-card.disabled { opacity: 0.45; border-left-color: #4b5563; }
+  .item-card .info { flex: 1; line-height: 1.6; font-size: 13px; }
+  .item-card .info b { color: var(--gold); }
+  .item-card .cost { color: var(--red); font-weight: bold; }
+
+  .price-detail {
+    background: rgba(10,12,20,0.5);
+    border: 1px solid rgba(168,85,247,0.15);
+    border-radius: 8px; padding: 10px 14px;
+    margin-top: 8px; font-size: 12.5px; line-height: 1.7;
+    color: #c4b5fd;
+  }
+  .price-detail .label { color: var(--text-dim); }
+
+  /* 角色选择 */
+  .role-select-bg {
+    position: fixed; inset: 0;
+    background: #06080e;
+    z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    animation: fadeIn 0.4s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .role-bg-layer {
+    position: absolute; inset: 0;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+    pointer-events: none;
+    background-size: cover;
+    background-position: center;
+  }
+  .role-bg-layer.active { opacity: 1; }
+
+  .role-bg-xu {
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 42%, rgba(251,191,36,0.45), transparent 60%),
+      radial-gradient(ellipse 40% 35% at 50% 38%, rgba(255,237,180,0.55), transparent 70%),
+      linear-gradient(180deg, #1a1206 0%, #2a1c08 40%, #0a0704 100%);
+  }
+  .role-bg-xu::before {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 60px, rgba(251,191,36,0.06) 60px 61px),
+      repeating-linear-gradient(0deg, transparent 0 60px, rgba(251,191,36,0.04) 60px 61px);
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, black, transparent 75%);
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, black, transparent 75%);
+  }
+  .role-bg-xu::after {
+    content: "🏛️";
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -60%);
+    font-size: 220px; opacity: 0.12;
+    filter: drop-shadow(0 0 60px rgba(251,191,36,0.8));
+  }
+
+  .role-bg-trump {
+    background:
+      radial-gradient(ellipse 55% 45% at 30% 40%, rgba(239,68,68,0.5), transparent 60%),
+      radial-gradient(ellipse 55% 45% at 70% 40%, rgba(59,130,246,0.5), transparent 60%),
+      radial-gradient(ellipse 40% 30% at 50% 30%, rgba(255,255,255,0.25), transparent 70%),
+      linear-gradient(180deg, #1a0a0a 0%, #0a0a1a 60%, #050508 100%);
+  }
+  .role-bg-trump::before {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 80px, rgba(255,255,255,0.03) 80px 81px),
+      repeating-linear-gradient(0deg, transparent 0 80px, rgba(255,255,255,0.02) 80px 81px);
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black, transparent 75%);
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black, transparent 75%);
+  }
+  .role-bg-trump::after {
+    content: "⭐";
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -60%);
+    font-size: 220px; opacity: 0.1;
+    filter: drop-shadow(0 0 60px rgba(239,68,68,0.8));
+  }
+
+  .role-vignette {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 100% 80% at 50% 50%, transparent 30%, rgba(0,0,0,0.85) 100%),
+      linear-gradient(180deg, rgba(0,0,0,0.5) 0%, transparent 30%, transparent 60%, rgba(0,0,0,0.9) 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .role-select-inner {
+    position: relative;
+    width: 100%; height: 100%;
+    z-index: 2;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 24px;
+    transition: padding 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .role-select-inner.preview-mode { justify-content: flex-start; padding-top: 40px; }
+
+  .role-select-header {
+    text-align: center;
+    transition: all 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+    margin-bottom: 0;
+  }
+  .role-select-inner.preview-mode .role-select-header { margin-bottom: 8px; }
+  .role-select-header h2 {
+    font-size: 32px; margin: 0 0 10px;
+    background: linear-gradient(90deg, #7dd3fc, #a5b4fc);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    letter-spacing: 1px;
+    transition: font-size 0.6s;
+  }
+  .role-select-inner.preview-mode .role-select-header h2 { font-size: 22px; }
+  .role-select-header .sub2 {
+    color: var(--text-dim); font-size: 14px;
+    transition: opacity 0.4s, font-size 0.6s;
+  }
+  .role-select-inner.preview-mode .role-select-header .sub2 { opacity: 0; font-size: 0; height: 0; }
+
+  .role-name-bar {
+    display: flex; gap: 20px; justify-content: center;
+    flex-wrap: wrap;
+    transition: all 0.65s cubic-bezier(0.65, 0, 0.35, 1);
+    margin-top: 10px;
+  }
+  .role-select-inner.preview-mode .role-name-bar {
+    gap: 10px;
+    margin-top: 0;
+  }
+
+  .role-name-btn {
+    position: relative;
+    background: linear-gradient(160deg, rgba(40,46,66,0.9), rgba(26,30,44,0.9));
+    border: 2px solid rgba(99,102,241,0.25);
+    border-radius: 14px;
+    padding: 22px 38px;
+    cursor: pointer;
+    transition: all 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+    text-align: center;
+    overflow: hidden;
+    min-width: 200px;
+  }
+  .role-name-btn::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, #7dd3fc, #a78bfa, #fbbf24);
+    opacity: 0.5; transition: opacity 0.3s;
+  }
+  .role-name-btn .rn-icon {
+    font-size: 32px; display: block; margin-bottom: 8px;
+    transition: font-size 0.55s, margin 0.55s;
+  }
+  .role-name-btn .rn-name {
+    font-size: 22px; font-weight: 700; letter-spacing: 1px;
+    background: linear-gradient(90deg, #e8eaf0, #a5b4fc);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    transition: font-size 0.55s, background 0.3s;
+    white-space: nowrap;
+  }
+  .role-name-btn .rn-sub {
+    font-size: 12px; color: var(--text-dim); margin-top: 4px;
+    transition: opacity 0.4s, height 0.55s, font-size 0.55s;
+  }
+  .role-name-btn:hover {
+    border-color: rgba(99,102,241,0.7);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(99,102,241,0.35);
+  }
+  .role-name-btn:hover::before { opacity: 1; }
+
+  .role-select-inner.preview-mode .role-name-btn {
+    padding: 8px 18px;
+    border-radius: 10px;
+    min-width: 0;
+    transform: translateY(0);
+  }
+  .role-select-inner.preview-mode .role-name-btn::before { opacity: 0.3; }
+  .role-select-inner.preview-mode .role-name-btn .rn-icon { font-size: 16px; display: inline-block; margin: 0 6px 0 0; }
+  .role-select-inner.preview-mode .role-name-btn .rn-name { font-size: 15px; display: inline-block; }
+  .role-select-inner.preview-mode .role-name-btn .rn-sub { display: none; }
+
+  .role-name-btn.selected {
+    border-color: var(--gold) !important;
+    background: linear-gradient(160deg, rgba(251,191,36,0.18), rgba(251,191,36,0.06)) !important;
+    box-shadow: 0 0 0 1px rgba(251,191,36,0.5), 0 8px 32px rgba(251,191,36,0.35) !important;
+  }
+  .role-name-btn.selected::before { opacity: 1; background: var(--gold); }
+  .role-name-btn.selected .rn-name {
+    background: linear-gradient(90deg, #fde68a, #fbbf24);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .role-name-btn.selected .rn-icon { filter: drop-shadow(0 0 8px rgba(251,191,36,0.8)); }
+
+  .role-detail-panel {
+    width: 100%; max-width: 760px;
+    margin-top: 28px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.55s ease 0.15s, transform 0.55s cubic-bezier(0.65, 0, 0.35, 1) 0.15s;
+    pointer-events: none;
+  }
+  .role-detail-panel.show {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .role-detail-card {
+    background: linear-gradient(160deg, rgba(30,35,52,0.85), rgba(18,22,34,0.9));
+    border: 1px solid rgba(251,191,36,0.25);
+    border-radius: 20px;
+    padding: 28px 32px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  }
+  .role-detail-card .rd-name {
+    font-size: 30px; font-weight: 800; letter-spacing: 2px;
+    background: linear-gradient(90deg, #fde68a, #fbbf24 60%, #f59e0b);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    margin: 0 0 4px;
+    text-align: center;
+  }
+  .role-detail-card .rd-title {
+    font-size: 13px; color: var(--accent); letter-spacing: 3px;
+    text-align: center; margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+  .role-detail-card .rd-bio {
+    font-size: 14px; line-height: 1.85; color: #cbd5e1;
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    background: rgba(10,12,20,0.5);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+  }
+  .role-detail-card .rd-bio b { color: #fde68a; }
+  .rd-skill {
+    background: linear-gradient(160deg, rgba(251,191,36,0.1), rgba(251,191,36,0.02));
+    border: 1px solid rgba(251,191,36,0.2);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+  }
+  .rd-skill .rd-skill-name {
+    font-size: 16px; font-weight: 700; color: var(--gold);
+    margin-bottom: 8px; display: flex; align-items: center; gap: 8px;
+  }
+  .rd-skill .rd-skill-desc {
+    font-size: 13.5px; line-height: 1.75; color: #cbd5e1;
+  }
+  .rd-skill .rd-skill-desc b { color: var(--gold); }
+  .rd-actions {
+    display: flex; gap: 14px; justify-content: center;
+    margin-top: 24px;
+  }
+  .rd-confirm {
+    padding: 12px 40px !important;
+    font-size: 15px !important;
+    background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+    box-shadow: 0 4px 20px rgba(245,158,11,0.5) !important;
+    letter-spacing: 2px;
+  }
+  .rd-confirm:hover { box-shadow: 0 6px 28px rgba(245,158,11,0.7) !important; }
+  .rd-back {
+    padding: 12px 24px !important;
+    font-size: 14px !important;
+  }
+
+  /* 模态框 */
+  .modal-bg {
+    position: fixed; inset: 0;
+    background: rgba(5,7,14,0.8);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center; z-index: 100;
+    animation: fadeIn 0.3s ease;
+  }
+  .modal {
+    background: linear-gradient(160deg, rgba(36,42,60,0.98), rgba(24,28,42,0.98));
+    border: 1px solid rgba(99,102,241,0.25);
+    border-radius: 16px; padding: 26px 30px;
+    max-width: 660px; width: 90%; max-height: 85vh; overflow-y: auto;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05);
+    animation: modalIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.92) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal h2 { font-size: 18px; margin: 0 0 14px; color: #a5b4fc; }
+  .modal .sell-item {
+    background: rgba(18,22,34,0.7); border-radius: 10px;
+    padding: 12px 16px; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 12px;
+    transition: background 0.15s;
+  }
+  .modal .sell-item:hover { background: rgba(99,102,241,0.08); }
+  .modal .sell-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); }
+  .modal .sell-item .info { flex: 1; font-size: 13px; line-height: 1.55; }
+  .modal .sell-item .price { color: var(--green); font-weight: bold; }
+
+  .hidden { display: none !important; }
+
+  /* 新手引导 */
+  .tutorial-bg {
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(circle at 50% 40%, rgba(99,102,241,0.18), transparent 60%),
+      rgba(6,8,14,0.97);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 300; padding: 20px;
+    animation: fadeIn 0.4s ease;
+  }
+  .tutorial {
+    max-width: 620px; width: 100%;
+    background: linear-gradient(160deg, rgba(36,42,60,0.97), rgba(22,26,40,0.97));
+    border: 1px solid rgba(99,102,241,0.3);
+    border-radius: 20px;
+    padding: 34px 38px 26px;
+    box-shadow: 0 32px 100px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.06);
+    position: relative;
+    animation: modalIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .tutorial-progress { display: flex; gap: 8px; justify-content: center; margin-bottom: 24px; }
+  .tutorial-progress .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(99,102,241,0.25); transition: all 0.3s;
+  }
+  .tutorial-progress .dot.active {
+    background: var(--primary); width: 26px; border-radius: 4px;
+    box-shadow: 0 0 12px rgba(99,102,241,0.8);
+  }
+  .tutorial-slide { display: none; }
+  .tutorial-slide.active { display: block; animation: slideIn 0.35s ease; }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(16px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .tutorial-icon {
+    font-size: 48px; text-align: center; margin-bottom: 12px;
+    filter: drop-shadow(0 4px 16px rgba(99,102,241,0.5));
+  }
+  .tutorial h2 {
+    font-size: 22px; text-align: center; margin: 0 0 18px;
+    background: linear-gradient(90deg, #7dd3fc, #a5b4fc);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .tutorial p { font-size: 14px; line-height: 1.8; color: #cbd5e1; margin: 8px 0; }
+  .tutorial-lead { font-size: 15px; }
+  .tutorial b { color: #a5b4fc; }
+  .tutorial .hl-gold { color: var(--gold); }
+  .tutorial-warn {
+    background: rgba(251,191,36,0.08);
+    border-left: 3px solid var(--gold);
+    padding: 10px 14px; border-radius: 6px;
+    color: #fde68a !important; margin-top: 16px !important;
+  }
+  .tutorial-tip {
+    background: rgba(125,211,252,0.08);
+    border-left: 3px solid var(--accent);
+    padding: 10px 14px; border-radius: 6px;
+    color: #bae6fd !important; margin-top: 14px !important;
+  }
+  .tutorial-steps, .tutorial-risks {
+    margin: 8px 0; padding-left: 22px;
+    font-size: 14px; line-height: 1.9; color: #cbd5e1;
+  }
+  .tutorial-steps li, .tutorial-risks li { margin-bottom: 6px; }
+  .tutorial-steps li::marker { color: var(--primary-light); font-weight: bold; }
+  .tutorial-risks li::marker { color: var(--red); }
+  .tutorial-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 26px; }
+  .tutorial-skip {
+    position: absolute; top: 18px; right: 22px;
+    font-size: 12px; color: var(--text-faint);
+    cursor: pointer; transition: color 0.2s; user-select: none;
+  }
+  .tutorial-skip:hover { color: var(--accent); }
+
+  /* ============================================================
+     年终结算报告窗口
+     ============================================================ */
+  .report-bg {
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(circle at 50% 40%, rgba(99,102,241,0.15), transparent 60%),
+      rgba(5,7,14,0.92);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 250; padding: 20px;
+    animation: fadeIn 0.3s ease;
+  }
+  .report {
+    max-width: 680px; width: 100%;
+    background: linear-gradient(160deg, rgba(36,42,60,0.98), rgba(20,24,38,0.98));
+    border: 1px solid rgba(99,102,241,0.3);
+    border-radius: 20px;
+    padding: 30px 34px 24px;
+    box-shadow: 0 32px 100px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.06);
+    position: relative;
+    animation: modalIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    max-height: 90vh; overflow-y: auto;
+  }
+  .report h2 {
+    text-align: center; font-size: 24px; margin: 0 0 4px;
+    background: linear-gradient(90deg, #7dd3fc, #a5b4fc);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .report .report-year {
+    text-align: center; color: var(--text-dim); font-size: 13px;
+    letter-spacing: 2px; margin-bottom: 22px;
+  }
+  .report-section {
+    background: rgba(10,12,20,0.4);
+    border: 1px solid rgba(99,102,241,0.12);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+  }
+  .report-section h3 {
+    font-size: 13px; margin: 0 0 10px; color: #c7d2fe;
+    font-weight: 600; letter-spacing: 0.5px;
+  }
+  .report-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 0; font-size: 13px;
+    border-bottom: 1px dashed rgba(99,102,241,0.08);
+  }
+  .report-row:last-child { border-bottom: none; }
+  .report-row .rl { color: #cbd5e1; display: flex; align-items: center; gap: 6px; }
+  .report-row .rv {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600; font-size: 13.5px;
+  }
+  .report-row .rv.pos { color: var(--green); }
+  .report-row .rv.neg { color: var(--red); }
+  .report-row .rv.neutral { color: var(--text-dim); }
+  .report-row .rv.big { font-size: 16px; font-weight: 800; }
+
+  .report-total {
+    background: linear-gradient(160deg, rgba(99,102,241,0.15), rgba(99,102,241,0.04));
+    border: 1px solid rgba(99,102,241,0.3);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+  }
+  .report-total .report-row { padding: 8px 0; }
+  .report-total .report-row:first-child { border-bottom: 1px solid rgba(99,102,241,0.15); }
+  .report-total .rl { font-size: 14px; font-weight: 600; }
+  .report-total .rv.big { font-size: 20px; }
+
+  .report-comment {
+    background: rgba(125,211,252,0.08);
+    border-left: 3px solid var(--accent);
+    padding: 12px 16px; border-radius: 6px;
+    font-size: 13px; line-height: 1.7; color: #bae6fd;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  .report-comment.bad {
+    background: rgba(248,113,113,0.08);
+    border-left-color: var(--red);
+    color: #fca5a5;
+  }
+  .report-comment.good {
+    background: rgba(74,222,128,0.08);
+    border-left-color: var(--green);
+    color: #86efac;
+  }
+
+  .report-actions {
+    display: flex; justify-content: center; margin-top: 8px;
+  }
+  .report-confirm {
+    padding: 12px 48px !important;
+    font-size: 15px !important;
+    letter-spacing: 2px;
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 14px 10px 40px; }
+    h1 { font-size: 20px; }
+    .stat { min-width: 90px; padding: 10px; }
+    .stat .value { font-size: 16px; }
+    .tutorial { padding: 26px 20px 20px; }
+    .tutorial h2 { font-size: 18px; }
+    .role-select-header h2 { font-size: 22px; }
+    .role-name-btn { min-width: 140px; padding: 14px 22px; }
+    .role-name-btn .rn-name { font-size: 16px; }
+    .role-name-btn .rn-icon { font-size: 24px; }
+    .role-detail-card { padding: 20px 18px; }
+    .role-detail-card .rd-name { font-size: 22px; }
+    .role-detail-panel { max-width: 100%; }
+    .rd-actions { flex-direction: column; }
+    .report { padding: 22px 18px 18px; }
+    .report h2 { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 新手引导 -->
+<div class="tutorial-bg" id="tutorial-bg">
+  <div class="tutorial">
+    <div class="tutorial-skip" id="tutorial-skip">跳过引导 →</div>
+    <div class="tutorial-progress">
+      <span class="dot active"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+
+    <div class="tutorial-slide active" data-slide="0">
+      <div class="tutorial-icon">🏙️</div>
+      <h2>欢迎来到房地产大亨</h2>
+      <p class="tutorial-lead">你是一位白手起家的开发商，手上只有 <b>1 亿</b> 启动资金。</p>
+      <p>目标：把 <b class="hl-gold">净资产做到 100 亿</b>。</p>
+      <p class="tutorial-warn">⚠️ 现金流断裂会直接破产，别把钱全砸出去。</p>
+    </div>
+
+    <div class="tutorial-slide" data-slide="1">
+      <div class="tutorial-icon">🔄</div>
+      <h2>每年你都要走一遍这个循环</h2>
+      <ol class="tutorial-steps">
+        <li><b>📰 看新闻 / 买情报</b>：新闻揭示地块真实属性，情报能提前透露明年的传闻。</li>
+        <li><b>🏞️ 买地</b>：地块有交通、配套、环境三项隐藏属性，直接影响售价。</li>
+        <li><b>🏗️ 选建筑商建房</b>：工期至少 2 年，成本倍率、定金、限制各不相同。</li>
+        <li><b>⏭️ 推进一年</b>：在建房屋推进、结算贷款、刷新新一年的新闻与地块。</li>
+        <li><b>💰 卖房 + 还贷</b>：房子完工后卖出，用回款还贷并继续扩张。</li>
+      </ol>
+    </div>
+
+    <div class="tutorial-slide" data-slide="2">
+      <div class="tutorial-icon">⚠️</div>
+      <h2>这些坑会要你的命</h2>
+      <ul class="tutorial-risks">
+        <li><b>银行贷款</b>每年要还本息，短期贷款 1 年后到期，现金不够直接破产。</li>
+        <li><b>建筑商爆雷</b>：每家每年 3% 概率爆雷，他建的房子价值会跌到 30%，2 年后才重新开业。</li>
+        <li><b>税收政策</b>每年变动，以乘数形式影响所有房价，可能累积成很大的偏差。</li>
+        <li><b>地块估值 / 预期房价</b> 第 4 年才开放，前期只能靠新闻和小道消息判断。</li>
+      </ul>
+      <p class="tutorial-tip">💡 小道消息有真有假：成真会带来额外收益，假消息会让你踩空。</p>
+    </div>
+
+    <div class="tutorial-actions">
+      <button class="ghost" id="tutorial-prev" disabled>上一步</button>
+      <button id="tutorial-next">下一步</button>
+    </div>
+  </div>
+</div>
+
+<!-- 角色选择 -->
+<div class="role-select-bg hidden" id="role-select-bg">
+  <div class="role-bg-layer role-bg-xu" data-role="xu"></div>
+  <div class="role-bg-layer role-bg-trump" data-role="trump"></div>
+  <div class="role-vignette"></div>
+
+  <div class="role-select-inner" id="role-select-inner">
+    <div class="role-select-header">
+      <h2>选择你的角色</h2>
+      <div class="sub2">每个角色拥有独特技能，选定后本局不可更换</div>
+    </div>
+
+    <div class="role-name-bar">
+      <button class="role-name-btn" data-role="xu">
+        <span class="rn-icon">🏛️</span>
+        <span class="rn-name">许家印</span>
+        <div class="rn-sub">恒大集团创始人</div>
+      </button>
+      <button class="role-name-btn" data-role="trump">
+        <span class="rn-icon">🗳️</span>
+        <span class="rn-name">特朗普</span>
+        <div class="rn-sub">美国第 45 任总统</div>
+      </button>
+    </div>
+
+    <div class="role-detail-panel" id="role-detail-panel">
+      <div class="role-detail-card" id="role-detail-card"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 年终结算报告 -->
+<div class="report-bg hidden" id="report-bg">
+  <div class="report">
+    <h2 id="report-title">📊 年度经营报告</h2>
+    <div class="report-year" id="report-year">第 1 年</div>
+    <div id="report-body"></div>
+    <div class="report-actions">
+      <button class="report-confirm" id="report-confirm-btn">进入下一年 →</button>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <h1>🏙️ 房地产大亨 · 角色版</h1>
+  <div class="sub" id="role-sub">购买情报 → 买地 → 建房 → 推进 → 卖房 → 还贷。目标：净资产 100 亿。</div>
+
+  <div class="panel">
+    <div class="stats">
+      <div class="stat"><div class="label">年份</div><div class="value" id="s-year">1</div></div>
+      <div class="stat"><div class="label">现金</div><div class="value" id="s-cash">10000.0万</div></div>
+      <div class="stat"><div class="label">负债</div><div class="value neg" id="s-debt">0.0万</div></div>
+      <div class="stat"><div class="label">净资产</div><div class="value pos" id="s-asset">10000.0万</div></div>
+      <div class="stat"><div class="label">土地</div><div class="value" id="s-lands">0</div></div>
+      <div class="stat"><div class="label">在建</div><div class="value" id="s-building">0</div></div>
+      <div class="stat"><div class="label">待售</div><div class="value" id="s-completed">0</div></div>
+    </div>
+  </div>
+
+  <div class="panel hidden" id="trump-panel-wrap">
+    <h2>🗳️ 选举（特朗普）</h2>
+    <div id="trump-panel"></div>
+  </div>
+
+  <div class="panel">
+    <h2>🛒 情报商店</h2>
+    <div class="row" style="gap:12px">
+      <div class="item-card" id="item-paper" style="flex:1">
+        <div class="info">
+          <b>📰 报纸专家</b> <span class="cost">（500 万/年）</span><br>
+          购买后，今年新闻会显示具体价格影响数值。
+          <span id="paper-status" style="color:#6b7280">（未购买）</span>
+        </div>
+        <button class="buy" id="btn-buy-paper">购买</button>
+      </div>
+      <div class="item-card" id="item-rumor" style="flex:1">
+        <div class="info">
+          <b>🔍 打探消息</b> <span class="cost">（300 万/条）</span><br>
+          购买后解锁一条小道消息。今年剩余 <span id="rumor-lock-count">0</span> 条未解锁。
+        </div>
+        <button class="buy" id="btn-buy-rumor">打探一条</button>
+      </div>
+    </div>
+    <div class="row" style="gap:12px; margin-top:12px">
+      <div class="item-card" id="item-land-est" style="flex:1">
+        <div class="info">
+          <b>📈 地块估值</b> <span class="cost">（800 万/年）</span><br>
+          购买后，地块市场显示模型估值。
+          <span id="land-est-status" style="color:#6b7280">（未购买）</span>
+        </div>
+        <button class="buy" id="btn-buy-land-est">购买</button>
+      </div>
+      <div class="item-card" id="item-house-est" style="flex:1">
+        <div class="info">
+          <b>🏠 预期房价</b> <span class="cost">（800 万/年）</span><br>
+          购买后，建房界面显示当前户型/朝向/类型的模型预测价。
+          <span id="house-est-status" style="color:#6b7280">（未购买）</span>
+        </div>
+        <button class="buy" id="btn-buy-house-est">购买</button>
+      </div>
+    </div>
+    <div class="hint" style="margin-top:8px">
+      注：地块估值和预期房价第 4 年才开放。
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>📰 今年新闻（可靠消息）</h2>
+    <div id="news-list"></div>
+  </div>
+
+  <div class="panel">
+    <h2>👂 小道消息（关于明年的传闻，真假难辨）</h2>
+    <div id="rumor-list"></div>
+  </div>
+
+  <div class="panel">
+    <h2>🏞️ 地块市场（每年刷新，5 块）</h2>
+    <table id="land-table">
+      <thead>
+        <tr>
+          <th>地块</th><th>可建面积</th><th>地价</th>
+          <th>地块估值</th>
+          <th>已知信息</th><th>操作</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2>🗺️ 我的土地</h2>
+    <div id="my-lands"></div>
+  </div>
+
+  <div class="panel">
+    <h2>🏗️ 选择建筑商（每年属性会变化，工期至少 2 年）</h2>
+    <div class="row" id="builder-list"></div>
+    <div class="hint" style="margin-top:8px" id="builder-status"></div>
+  </div>
+
+  <div class="panel">
+    <h2>🏠 建房</h2>
+    <div class="row">
+      <label>土地：<select id="build-land"></select></label>
+      <label>面积：<input type="number" id="build-area" value="800" min="100" style="width:90px"></label>
+      <label>户型：
+        <select id="build-layout">
+          <option value="一居">一居</option>
+          <option value="两居">两居</option>
+          <option value="三居" selected>三居</option>
+        </select>
+      </label>
+      <label>朝向：
+        <select id="build-facing">
+          <option value="朝南" selected>朝南</option>
+          <option value="朝北">朝北</option>
+          <option value="朝东">朝东</option>
+          <option value="朝西">朝西</option>
+        </select>
+      </label>
+      <label>类型：
+        <select id="build-type">
+          <option value="普通住宅">普通住宅</option>
+          <option value="洋房" selected>洋房</option>
+          <option value="别墅">别墅</option>
+        </select>
+      </label>
+      <button id="btn-build">建房</button>
+    </div>
+    <div id="price-detail"></div>
+  </div>
+
+  <div class="panel">
+    <h2>🏦 银行贷款</h2>
+    <div class="row">
+      <label>金额：<input type="number" id="loan-amount" value="10000" min="100" style="width:110px"> 万</label>
+      <label>类型：
+        <select id="loan-type">
+          <option value="short">短期贷款（1年）</option>
+          <option value="long">长期贷款</option>
+        </select>
+      </label>
+      <label id="loan-years-label" style="display:none">年限：
+        <select id="loan-years">
+          <option value="2">2 年</option>
+          <option value="3" selected>3 年</option>
+          <option value="5">5 年</option>
+        </select>
+      </label>
+      <button id="btn-loan">申请贷款</button>
+    </div>
+    <div class="hint" id="loan-preview" style="margin-top:8px">—</div>
+  </div>
+
+  <div class="panel">
+    <h2>📋 我的贷款</h2>
+    <div id="loan-list"></div>
+  </div>
+
+  <div class="panel">
+    <h2>⏭️ 推进一年</h2>
+    <div class="row">
+      <button id="btn-next" class="danger">进入下一年</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>🏘️ 我的房产</h2>
+    <div id="house-list"></div>
+  </div>
+
+  <div class="panel">
+    <h2>经营日志</h2>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="sell-modal">
+  <div class="modal">
+    <h2>💰 选择要出售的房产</h2>
+    <div id="sell-list"></div>
+    <div class="row" style="justify-content: space-between; margin-top: 16px;">
+      <div id="sell-total" style="color: #4ade80; font-weight: bold;">预计总收入：0 万</div>
+      <div class="row">
+        <button class="ghost" onclick="selectAllSell()">全选</button>
+        <button class="ghost" onclick="deselectAllSell()">全不选</button>
+        <button onclick="confirmSell()">确认出售</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="modal-bg">
+  <div class="modal" style="text-align: center;">
+    <h2 id="modal-title"></h2>
+    <p id="modal-text"></p>
+    <button onclick="location.reload()">重新开始</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// 角色数据
+// ============================================================
+const ROLE_DATA = {
+  xu: {
+    name: "许家印",
+    title: "恒大集团创始人",
+    icon: "🏛️",
+    bgClass: "role-bg-xu",
+    bio: `从河南农村走出的地产枭雄，以<b>高杠杆、高周转</b>闻名。他曾带领恒大在港交所敲钟，一度登上中国首富宝座，也将"空手套白狼"的资本运作发挥到极致。`,
+    skillName: "🎯 空手套白狼",
+    skillDesc: `· 向银行借款<b>无需支付任何利息</b>（短期/长期贷款均免息）<br>
+                · 建筑商建房时<b>无需支付定金</b>，尾款照付<br>
+                <span style="color:#8b94a7">资金压力大幅降低，适合激进扩张。</span>`,
+  },
+  trump: {
+    name: "特朗普",
+    title: "美国第 45 任总统",
+    icon: "🗳️",
+    bgClass: "role-bg-trump",
+    bio: `地产大亨出身的政治素人，以<b>真人秀明星</b>和<b>推特治国</b>闻名。他擅长用一场场声势浩大的竞选集会煽动选民，一旦当选便能用行政权力改写市场规则。`,
+    skillName: "🗳️ 选举",
+    skillDesc: `· 每年可投入<b>选举推广费</b>（上限与今年税收相关）<br>
+                · 投入越高，当选率越高（每年最高 +25%）<br>
+                · 第 4 年结算选举；成功后<b>下一年</b>执行一个政策：<br>
+                &nbsp;&nbsp;1. 房价+50% &nbsp;2. 无税收 &nbsp;3. 建筑立即完工 &nbsp;4. 长期贷款立即放款<br>
+                · 执政当年无法再次参选`,
+  },
+};
+
+// ============================================================
+// 工具
+// ============================================================
+function randn() {
+  let u = 0, v = 0;
+  while (u === 0) u = Math.random();
+  while (v === 0) v = Math.random();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function fmt(v) { return v.toFixed(1) + "万"; }
+function fmtSigned(v) {
+  if (Math.abs(v) < 0.05) return "—";
+  return (v > 0 ? "+" : "") + v.toFixed(1) + "万";
+}
+
+// ============================================================
+// 线性回归
+// ============================================================
+function zeros(r, c) { return Array.from({length: r}, () => new Array(c).fill(0)); }
+
+function solveLinear(A, b) {
+  const n = A.length;
+  const M = A.map((row, i) => [...row, b[i]]);
+  for (let i = 0; i < n; i++) {
+    let maxRow = i;
+    for (let k = i + 1; k < n; k++)
+      if (Math.abs(M[k][i]) > Math.abs(M[maxRow][i])) maxRow = k;
+    [M[i], M[maxRow]] = [M[maxRow], M[i]];
+    if (Math.abs(M[i][i]) < 1e-12) continue;
+    for (let k = i + 1; k < n; k++) {
+      const f = M[k][i] / M[i][i];
+      for (let j = i; j <= n; j++) M[k][j] -= f * M[i][j];
+    }
+  }
+  const x = new Array(n).fill(0);
+  for (let i = n - 1; i >= 0; i--) {
+    if (Math.abs(M[i][i]) < 1e-12) continue;
+    let s = M[i][n];
+    for (let j = i + 1; j < n; j++) s -= M[i][j] * x[j];
+    x[i] = s / M[i][i];
+  }
+  return x;
+}
+
+function linearRegression(X, y) {
+  const n = X.length, d = X[0].length;
+  const A = X.map(row => [1, ...row]);
+  const ATA = zeros(d + 1, d + 1);
+  const ATy = new Array(d + 1).fill(0);
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j <= d; j++) {
+      ATy[j] += A[i][j] * y[i];
+      for (let k = 0; k <= d; k++) ATA[j][k] += A[i][j] * A[i][k];
+    }
+  }
+  for (let i = 0; i <= d; i++) ATA[i][i] += 1e-6;
+  const w = solveLinear(ATA, ATy);
+  return {
+    coef: w.slice(1), intercept: w[0],
+    predict: (x) => w[0] + x.reduce((s, v, i) => s + v * w[i + 1], 0)
+  };
+}
+
+function calcR2(model, X, y) {
+  const yMean = y.reduce((a, b) => a + b, 0) / y.length;
+  let ssRes = 0, ssTot = 0;
+  for (let i = 0; i < y.length; i++) {
+    ssRes += (y[i] - model.predict(X[i])) ** 2;
+    ssTot += (y[i] - yMean) ** 2;
+  }
+  return ssTot === 0 ? 0 : 1 - ssRes / ssTot;
+}
+
+// ============================================================
+// 数值
+// ============================================================
+const BUILD_AREA_PRICE = 2.0;
+const BUILD_LAYOUT = { "一居": 0, "两居": 40, "三居": 80 };
+const BUILD_FACING = { "朝南": 20, "朝北": 10, "朝东": 15, "朝西": 15 };
+const BUILD_TYPE = { "普通住宅": 0, "洋房": 200, "别墅": 500 };
+
+const SALE_AREA_PRICE = 12.0;
+const SALE_LAYOUT = { "一居": 0, "两居": 30, "三居": 60 };
+const SALE_FACING = { "朝南": 60, "朝北": -30, "朝东": 20, "朝西": -20 };
+const SALE_TYPE = { "普通住宅": 0, "洋房": 100, "别墅": 200 };
+
+const TRAFFIC_BONUS = { 0: 0, 1: 1000, 2: 3000 };
+const TRAFFIC_NAME = { 0: "无交通规划", 1: "公交枢纽", 2: "地铁站" };
+const FACILITY_BONUS = { 0: 0, 1: 1500, 2: 4000 };
+const FACILITY_NAME = { 0: "无配套", 1: "医院", 2: "重点学校" };
+const ENV_BONUS = { "0": 0, "-1": -1000, "-2": -2000, "-3": -3000 };
+const ENV_NAME = { "0": "环境良好", "-1": "高架桥", "-2": "垃圾站", "-3": "土壤污染" };
+
+const POP_MULT = 0.20;
+const POLICY_MULT = 0.40;
+const DEMAND_MULT = 0.25;
+
+const PAPER_COST = 500;
+const RUMOR_COST = 300;
+const LAND_EST_COST = 800;
+const HOUSE_EST_COST = 800;
+
+const EST_START_YEAR = 4;
+
+const SCANDAL_PROB = 0.03;
+const SCANDAL_REVIVE_YEARS = 2;
+
+let taxMultiplier = 1.0;
+let taxNewsThisYear = [];
+
+const SHORT_RATE = 0.15;
+const LONG_RATES = { 2: 0.12, 3: 0.10, 5: 0.08 };
+
+const SCANDAL_MULT = 0.30;
+
+const ALL_LAND_NAMES = [
+  "城东地块", "城西地块", "城南地块", "城北地块", "滨江地块",
+  "老城区地块", "高新区地块", "大学城地块", "机场地块", "生态园地块",
+  "火车站地块", "港口地块", "新区地块", "古镇地块", "工业园地块"
+];
+const MARKET_SIZE = 5;
+
+const TRUMP_ELECTION_YEAR = 4;
+const TRUMP_MAX_BOOST = 0.25;
+
+// ============================================================
+// 建筑商
+// ============================================================
+const BUILDER_BASE = [
+  { id: "hongtu", name: "宏图建筑" },
+  { id: "chengjian", name: "诚建公司" },
+  { id: "jinggong", name: "精工营造" },
+  { id: "suda", name: "速达建设" },
+  { id: "zhongxin", name: "中信地产" },
+];
+
+// ============================================================
+// 全局状态
+// ============================================================
+const game = {
+  role: null,
+  year: 1, cash: 10000, lands: [], houses: [], loans: [],
+  over: false,
+  population: 0, policy: 0, demand: 0,
+  typePreference: { "普通住宅": 1.0, "洋房": 1.0, "别墅": 1.0 },
+  selectedBuilderId: null,
+  phase: "decision",
+  pendingRumors: [],
+  pendingTaxRumors: [],
+  paperBought: false,
+  rumorRevealed: {},
+  landEstBought: false,
+  houseEstBought: false,
+  trump: {
+    active: false,
+    successRate: 0,
+    lastElectionYear: 0,
+    nextPolicy: null,
+    currentPolicy: null,
+    inOffice: false,
+  },
+};
+
+let landMarket = [];
+let newsList = [];
+let rumors = [];
+let activeBuilders = [];
+let brokeBuilders = {};
+let sellSelection = {};
+
+let landHistory = [];
+let houseHistory = [];
+let landModel = null;
+let houseModel = null;
+
+// 年终报告数据收集
+let yearTracker = null;
+
+function resetYearTracker() {
+  yearTracker = {
+    year: game.year,
+    cashStart: game.cash,
+    debtStart: getTotalDebt(),
+    assetStart: getAsset(),
+    // 收入
+    houseSales: 0,        // 售房总额
+    landSales: 0,         // 卖地收入
+    loanReceived: 0,      // 本年到账贷款
+    // 支出
+    landPurchases: 0,     // 买地支出
+    buildDeposits: 0,     // 建房定金
+    buildFinal: 0,        // 建房尾款
+    loanRepaid: 0,        // 还贷总额（含利息）
+    loanInterest: 0,      // 其中利息
+    infoBought: 0,        // 情报商店支出
+    electionSpend: 0,     // 选举推广费
+    // 资产变动
+    landValueStart: game.lands.reduce((s,l)=>s+l.price,0),
+    landValueEnd: 0,
+    houseValueStart: game.houses.reduce((s,h)=>s+(h.totalCost||0),0),
+    houseValueEnd: 0,
+    // 事件
+    scandals: 0,
+    housesBuilt: 0,
+    housesSold: 0,
+    landsBought: 0,
+    landsSold: 0,
+    // 年末数值
+    cashEnd: game.cash,
+    debtEnd: getTotalDebt(),
+    assetEnd: getAsset(),
+    yearEndSnapshot: null,
+  };
+}
+
+// ============================================================
+// 税收政策库
+// ============================================================
+const TAX_POLICIES = [
+  {
+    id: "vat", name: "增值税",
+    positive: { text: "国家下调房地产增值税税率，开发商税负减轻。", effect: 0.85 },
+    negative: { text: "国家上调房地产增值税税率，开发商成本增加。", effect: 1.10 }
+  },
+  {
+    id: "deed", name: "契税",
+    positive: { text: "国家下调购房契税税率，购房成本降低。", effect: 0.90 },
+    negative: { text: "国家上调购房契税税率，购房者观望情绪加重。", effect: 1.08 }
+  },
+  {
+    id: "land_vat", name: "土地增值税",
+    positive: { text: "国家调整土地增值税预征率，开发商资金压力缓解。", effect: 0.88 },
+    negative: { text: "国家加强土地增值税清算征管，开发商利润被压缩。", effect: 1.12 }
+  },
+  {
+    id: "income_tax", name: "企业所得税",
+    positive: { text: "国家降低房地产开发企业所得税。", effect: 0.92 },
+    negative: { text: "国家加强房地产企业所得税征管。", effect: 1.06 }
+  },
+  {
+    id: "property_tax", name: "房产税",
+    positive: { text: "房产税试点暂缓推进，市场情绪回暖。", effect: 1.08 },
+    negative: { text: "房产税试点扩大范围，投资需求受抑制。", effect: 0.88 }
+  },
+];
+
+// ============================================================
+// 角色选择界面
+// ============================================================
+const roleSelectState = { selectedRole: null };
+
+function setupRoleSelect() {
+  const inner = document.getElementById("role-select-inner");
+  const detailPanel = document.getElementById("role-detail-panel");
+  const detailCard = document.getElementById("role-detail-card");
+  const nameBtns = document.querySelectorAll(".role-name-btn");
+  const bgLayers = document.querySelectorAll(".role-bg-layer");
+
+  function selectRole(roleKey) {
+    roleSelectState.selectedRole = roleKey;
+    const data = ROLE_DATA[roleKey];
+
+    nameBtns.forEach(btn => {
+      btn.classList.toggle("selected", btn.dataset.role === roleKey);
+    });
+
+    bgLayers.forEach(layer => {
+      layer.classList.toggle("active", layer.dataset.role === roleKey);
+    });
+
+    inner.classList.add("preview-mode");
+
+    detailCard.innerHTML = `
+      <div class="rd-name">${data.name}</div>
+      <div class="rd-title">${data.title}</div>
+      <div class="rd-bio">${data.bio}</div>
+      <div class="rd-skill">
+        <div class="rd-skill-name">${data.skillName}</div>
+        <div class="rd-skill-desc">${data.skillDesc}</div>
+      </div>
+      <div class="rd-actions">
+        <button class="ghost rd-back" id="rd-back-btn">← 重新选择</button>
+        <button class="rd-confirm" id="rd-confirm-btn">确认选择 · ${data.name}</button>
+      </div>
+    `;
+
+    requestAnimationFrame(() => {
+      detailPanel.classList.add("show");
+    });
+
+    document.getElementById("rd-confirm-btn").onclick = () => {
+      startWithRole(roleKey);
+    };
+    document.getElementById("rd-back-btn").onclick = () => {
+      detailPanel.classList.remove("show");
+      inner.classList.remove("preview-mode");
+      nameBtns.forEach(btn => btn.classList.remove("selected"));
+      bgLayers.forEach(layer => layer.classList.remove("active"));
+      roleSelectState.selectedRole = null;
+    };
+  }
+
+  nameBtns.forEach(btn => {
+    btn.onclick = () => selectRole(btn.dataset.role);
+  });
+}
+
+function showRoleSelect() {
+  const bg = document.getElementById("role-select-bg");
+  bg.classList.remove("hidden");
+  document.getElementById("role-select-inner").classList.remove("preview-mode");
+  document.getElementById("role-detail-panel").classList.remove("show");
+  document.querySelectorAll(".role-name-btn").forEach(b => b.classList.remove("selected"));
+  document.querySelectorAll(".role-bg-layer").forEach(l => l.classList.remove("active"));
+  roleSelectState.selectedRole = null;
+}
+
+function startWithRole(role) {
+  game.role = role;
+  document.getElementById("role-select-bg").classList.add("hidden");
+  if (role === "xu") {
+    document.getElementById("role-sub").textContent =
+      "角色：许家印 · 空手套白狼（贷款免息 + 建筑商免定金）。目标：净资产 100 亿。";
+    log("你选择了许家印。银行贷款免息，建筑商建房免定金。", "ok");
+  } else if (role === "trump") {
+    document.getElementById("role-sub").textContent =
+      "角色：特朗普 · 选举（投入推广费提升当选率，第 4 年结算）。目标：净资产 100 亿。";
+    document.getElementById("trump-panel-wrap").classList.remove("hidden");
+    log("你选择了特朗普。每年可投入选举推广费，第 4 年结算。", "ok");
+  }
+  resetYearTracker();
+  render();
+}
+
+// ============================================================
+// 地块
+// ============================================================
+function genLand(name) {
+  const area = 500 + Math.floor(Math.random() * 4500);
+  const pricePerSqm = 2 + Math.random() * 1.5;
+  const price = Math.round(area * pricePerSqm);
+
+  let traffic = 0;
+  const r1 = Math.random();
+  if (r1 < 0.40) traffic = 0;
+  else if (r1 < 0.75) traffic = 1;
+  else traffic = 2;
+
+  let facility = 0;
+  const r2 = Math.random();
+  if (r2 < 0.40) facility = 0;
+  else if (r2 < 0.75) facility = 1;
+  else facility = 2;
+
+  let environment = 0;
+  const r3 = Math.random();
+  if (r3 < 0.60) environment = 0;
+  else if (r3 < 0.80) environment = -1;
+  else if (r3 < 0.92) environment = -2;
+  else environment = -3;
+
+  return {
+    name, area, price, traffic, facility, environment,
+    revealed: { traffic: false, facility: false, environment: false },
+    heldSince: null, offer: null,
+  };
+}
+
+function refreshLandMarket() {
+  const ownedNames = new Set(game.lands.map(l => l.name));
+  const available = ALL_LAND_NAMES.filter(n => !ownedNames.has(n));
+  const shuffled = [...available].sort(() => Math.random() - 0.5);
+  const picked = shuffled.slice(0, MARKET_SIZE);
+  landMarket = picked.map(genLand);
+
+  for (const rumor of game.pendingRumors) {
+    const land = landMarket.find(l => l.name === rumor.landName);
+    if (land) {
+      land[rumor.attr] = rumor.val;
+      log(`📢 上年小道消息成真：${rumor.landName}的${attrName(rumor.attr)}确定为${valName(rumor.attr, rumor.val)}`, "ok");
+    }
+  }
+  game.pendingRumors = [];
+
+  for (const tr of game.pendingTaxRumors) {
+    if (tr.isTrue) {
+      taxMultiplier *= tr.effect;
+      taxNewsThisYear.push({
+        text: `📢 上年税收传闻成真：${tr.text}`,
+        type: tr.effect < 1 ? "pos" : "neg",
+        impact: tr.effect, impactType: "tax"
+      });
+      log(`📢 上年税收小道消息成真，房价 ×${tr.effect}`, "ok");
+    }
+  }
+  game.pendingTaxRumors = [];
+}
+
+function attrName(attr) {
+  return { traffic: "交通", facility: "配套", environment: "环境" }[attr];
+}
+function valName(attr, val) {
+  if (attr === "traffic") return TRAFFIC_NAME[val];
+  if (attr === "facility") return FACILITY_NAME[val];
+  return ENV_NAME[String(val)];
+}
+
+// ============================================================
+// 历史数据
+// ============================================================
+function initHistoryData() {
+  for (let i = 0; i < 60; i++) {
+    const area = 500 + Math.floor(Math.random() * 4500);
+    const traffic = Math.random() < 0.4 ? 0 : (Math.random() < 0.6 ? 1 : 2);
+    const facility = Math.random() < 0.4 ? 0 : (Math.random() < 0.6 ? 1 : 2);
+    const r3 = Math.random();
+    const environment = r3 < 0.6 ? 0 : (r3 < 0.8 ? -1 : (r3 < 0.92 ? -2 : -3));
+    const base = area * (2 + Math.random() * 1.5);
+    const noise = randn() * area * 0.2;
+    const price = Math.round(base + traffic * 500 + facility * 800 + environment * 300 + noise);
+    landHistory.push({ area, traffic, facility, environment, price: Math.max(500, price) });
+  }
+
+  const layouts = ["一居", "两居", "三居"];
+  const facings = ["朝南", "朝北", "朝东", "朝西"];
+  const types = ["普通住宅", "洋房", "别墅"];
+  for (let i = 0; i < 80; i++) {
+    const area = 100 + Math.floor(Math.random() * 3000);
+    const layout = pick(layouts);
+    const facing = pick(facings);
+    const type = pick(types);
+    const base = area * (10 + Math.random() * 4);
+    const noise = randn() * area * 0.5;
+    const price = Math.round(base + SALE_LAYOUT[layout] + SALE_FACING[facing] + SALE_TYPE[type] + noise);
+    houseHistory.push({ area, layout, facing, type, price: Math.max(200, price) });
+  }
+}
+
+function trainLandModel() {
+  if (landHistory.length < 10) { landModel = null; return; }
+  const X = landHistory.map(d => [d.area, d.traffic, d.facility, d.environment]);
+  const y = landHistory.map(d => d.price);
+  const model = linearRegression(X, y);
+  landModel = { model, r2: calcR2(model, X, y), n: landHistory.length };
+}
+
+function trainHouseModel() {
+  if (houseHistory.length < 10) { houseModel = null; return; }
+  const X = houseHistory.map(d => [
+    d.area,
+    d.layout === "一居" ? 1 : 0, d.layout === "两居" ? 1 : 0, d.layout === "三居" ? 1 : 0,
+    d.facing === "朝南" ? 1 : 0, d.facing === "朝北" ? 1 : 0,
+    d.facing === "朝东" ? 1 : 0, d.facing === "朝西" ? 1 : 0,
+    d.type === "普通住宅" ? 1 : 0, d.type === "洋房" ? 1 : 0, d.type === "别墅" ? 1 : 0,
+  ]);
+  const y = houseHistory.map(d => d.price);
+  const model = linearRegression(X, y);
+  houseModel = { model, r2: calcR2(model, X, y), n: houseHistory.length };
+}
+
+function predictLandPrice(land) {
+  if (!landModel) return null;
+  return landModel.model.predict([land.area, land.traffic, land.facility, land.environment]);
+}
+
+function predictHousePrice(area, layout, facing, type) {
+  if (!houseModel) return null;
+  const x = [
+    area,
+    layout === "一居" ? 1 : 0, layout === "两居" ? 1 : 0, layout === "三居" ? 1 : 0,
+    facing === "朝南" ? 1 : 0, facing === "朝北" ? 1 : 0,
+    facing === "朝东" ? 1 : 0, facing === "朝西" ? 1 : 0,
+    type === "普通住宅" ? 1 : 0, type === "洋房" ? 1 : 0, type === "别墅" ? 1 : 0,
+  ];
+  return houseModel.model.predict(x);
+}
+
+// ============================================================
+// 建筑商
+// ============================================================
+function refreshBuilders() {
+  activeBuilders = [];
+  for (const base of BUILDER_BASE) {
+    if (brokeBuilders[base.id] !== undefined) {
+      if (game.year < brokeBuilders[base.id]) continue;
+      else {
+        log(`🏗️ ${base.name} 重整旗鼓，重新开业！`, "ok");
+        delete brokeBuilders[base.id];
+      }
+    }
+    activeBuilders.push(makeDynamicBuilder(base));
+  }
+  if (!activeBuilders.find(b => b.id === game.selectedBuilderId)) {
+    game.selectedBuilderId = activeBuilders.length > 0 ? activeBuilders[0].id : null;
+  }
+}
+
+function makeDynamicBuilder(base) {
+  const buildTime = pick([2, 2, 3, 3]);
+  const depositRate = pick([0, 0, 0.1, 0.2, 0.3]);
+  const costMult = 0.85 + Math.random() * 0.4;
+  let restrict = null;
+  if (Math.random() < 0.25) {
+    const r = Math.random();
+    if (r < 0.4) restrict = { type: ["普通住宅"] };
+    else if (r < 0.7) restrict = { layout: ["三居"] };
+    else restrict = { layout: ["两居"] };
+  }
+  let typePrefs = null;
+  if (Math.random() < 0.25) {
+    const type = pick(["普通住宅", "洋房", "别墅"]);
+    typePrefs = {};
+    typePrefs[type] = 0.65 + Math.random() * 0.2;
+  }
+  return { id: base.id, name: base.name, buildTime, depositRate, costMult, restrict, typePrefs };
+}
+
+function getBuilder() { return activeBuilders.find(b => b.id === game.selectedBuilderId); }
+
+function builderCanBuild(builder, layout, type) {
+  if (!builder) return { ok: false, msg: "没有选择建筑商" };
+  if (!builder.restrict) return { ok: true };
+  if (builder.restrict.type && !builder.restrict.type.includes(type))
+    return { ok: false, msg: `${builder.name}只接 ${builder.restrict.type.join("/")}` };
+  if (builder.restrict.layout && !builder.restrict.layout.includes(layout))
+    return { ok: false, msg: `${builder.name}只接 ${builder.restrict.layout.join("/")}` };
+  return { ok: true };
+}
+
+// ============================================================
+// 爆雷
+// ============================================================
+function checkScandals() {
+  const caught = [];
+  for (const b of activeBuilders) {
+    if (Math.random() < SCANDAL_PROB) caught.push(b);
+  }
+  for (const b of caught) {
+    brokeBuilders[b.id] = game.year + SCANDAL_REVIVE_YEARS;
+    newsList.push({
+      text: `【爆雷】${b.name}被曝使用劣质建材，口碑崩盘，暂停营业！预计 ${SCANDAL_REVIVE_YEARS} 年后重新开业。`,
+      type: "neg", impact: 0, impactType: "scandal"
+    });
+    log(`💥 ${b.name}爆雷！其承建的所有房屋价值 ×${SCANDAL_MULT}，${SCANDAL_REVIVE_YEARS} 年后重新开业`, "err");
+    for (const h of game.houses) {
+      if (h.builderId === b.id) h.scandal = true;
+    }
+    if (yearTracker) yearTracker.scandals++;
+  }
+  refreshBuilders();
+}
+
+// ============================================================
+// 新闻
+// ============================================================
+function makeLandNews(land, attr) {
+  const val = land[attr];
+  let text = "", type = "neutral", impact = 0;
+  if (attr === "traffic") {
+    impact = TRAFFIC_BONUS[val];
+    if (val === 2) { text = `【交通】${land.name}旁地铁新线路站点获批。`; type = "pos"; }
+    else if (val === 1) { text = `【交通】${land.name}附近规划新建公交枢纽。`; type = "pos"; }
+    else { text = `【交通】${land.name}周边暂无交通规划。`; type = "neutral"; }
+  } else if (attr === "facility") {
+    impact = FACILITY_BONUS[val];
+    if (val === 2) { text = `【配套】${land.name}附近规划重点学校。`; type = "pos"; }
+    else if (val === 1) { text = `【配套】${land.name}周边将新建三甲医院。`; type = "pos"; }
+    else { text = `【配套】${land.name}周边暂无公共配套规划。`; type = "neutral"; }
+  } else if (attr === "environment") {
+    impact = ENV_BONUS[String(val)];
+    if (val === -3) { text = `【环境】${land.name}周边发现土壤污染问题。`; type = "neg"; }
+    else if (val === -2) { text = `【环境】${land.name}附近规划垃圾中转站。`; type = "neg"; }
+    else if (val === -1) { text = `【环境】${land.name}旁拟建高架桥。`; type = "neg"; }
+    else { text = `【环境】${land.name}周边环境良好。`; type = "pos"; }
+  }
+  return { text, type, impact, impactType: "absolute" };
+}
+
+function makeGlobalNews(key, val) {
+  let text = "", type = "neutral", impact = 0;
+  if (key === "population") {
+    impact = val * POP_MULT;
+    if (val === 1) { text = `【人口】大量外来人口涌入本市，住房需求持续上升。`; type = "pos"; }
+    else { text = `【人口】本市人口出现净流出。`; type = "neg"; }
+  } else if (key === "policy") {
+    impact = val * POLICY_MULT;
+    if (val === 1) { text = `【政策】国家出台刺激政策，利好楼市。`; type = "pos"; }
+    else if (val === -1) { text = `【政策】国家加强房地产调控，严控房价过快上涨。`; type = "neg"; }
+    else { text = `【政策】国家维持现有房地产政策不变。`; type = "neutral"; }
+  } else if (key === "demand") {
+    impact = val * DEMAND_MULT;
+    if (val === 1) { text = `【市场】调查显示群众购房意愿高涨。`; type = "pos"; }
+    else { text = `【市场】购房者普遍持观望态度。`; type = "neg"; }
+  }
+  return { text, type, impact, impactType: "rate" };
+}
+
+function generateTaxNews() {
+  const policy = pick(TAX_POLICIES);
+  const isPositive = Math.random() < 0.5;
+  const news = isPositive ? policy.positive : policy.negative;
+  taxMultiplier *= news.effect;
+  taxNewsThisYear.push({
+    text: `【税收】${news.text}`,
+    type: isPositive ? "pos" : "neg",
+    impact: news.effect,
+    impactType: "tax",
+    taxName: policy.name
+  });
+  log(`💰 税收政策：${policy.name} ${isPositive ? "放宽" : "收紧"}，房价 ×${news.effect}`, isPositive ? "ok" : "warn");
+}
+
+function generateTypePreferenceNews() {
+  game.typePreference = { "普通住宅": 1.0, "洋房": 1.0, "别墅": 1.0 };
+  const types = ["普通住宅", "洋房", "别墅"];
+  const favored = pick(types);
+  let disliked = pick(types);
+  while (disliked === favored) disliked = pick(types);
+  game.typePreference[favored] = 1.30;
+  game.typePreference[disliked] = 0.75;
+  newsList.push({
+    text: `【偏好】大众近期偏爱${favored}，该类型房屋需求旺盛。`,
+    type: "pos", impact: 1.30, impactType: "typePref", typeName: favored
+  });
+  newsList.push({
+    text: `【偏好】大众对${disliked}兴趣不高，成交冷淡。`,
+    type: "neg", impact: 0.75, impactType: "typePref", typeName: disliked
+  });
+}
+
+function generateNews() {
+  const carryOver = taxNewsThisYear;
+  newsList = [];
+  taxNewsThisYear = [];
+  newsList.push(...carryOver);
+
+  const shuffled = [...landMarket].sort(() => Math.random() - 0.5);
+  let count = 0;
+  for (const land of shuffled) {
+    if (count >= 4) break;
+    const attrs = ["traffic", "facility", "environment"].filter(a => !land.revealed[a]);
+    if (attrs.length === 0) continue;
+    const attr = pick(attrs);
+    land.revealed[attr] = true;
+    newsList.push(makeLandNews(land, attr));
+    count++;
+  }
+  game.population = Math.random() < 0.75 ? 1 : -1;
+  const rp = Math.random();
+  game.policy = rp < 0.5 ? 1 : (rp < 0.85 ? 0 : -1);
+  game.demand = Math.random() < 0.70 ? 1 : -1;
+  newsList.push(makeGlobalNews("population", game.population));
+  newsList.push(makeGlobalNews("policy", game.policy));
+  newsList.push(makeGlobalNews("demand", game.demand));
+
+  generateTaxNews();
+  newsList.push(...taxNewsThisYear);
+  taxNewsThisYear = [];
+
+  generateTypePreferenceNews();
+}
+
+// ============================================================
+// 小道消息
+// ============================================================
+function makeFutureRumorText(landName, attr, val) {
+  if (attr === "traffic") {
+    if (val === 2) return `【传闻】明年${landName}旁可能有地铁站动工，消息来源：网友爆料。`;
+    if (val === 1) return `【传闻】明年${landName}附近可能规划公交枢纽，消息来源：匿名。`;
+    return `【传闻】明年${landName}周边恐怕没有交通规划，消息来源：内部人士。`;
+  } else if (attr === "facility") {
+    if (val === 2) return `【传闻】明年${landName}附近可能规划重点学校，消息来源：网友爆料。`;
+    if (val === 1) return `【传闻】明年${landName}旁边可能盖三甲医院，消息来源：匿名。`;
+    return `【传闻】明年${landName}周边可能没什么配套，消息来源：内部人士。`;
+  } else {
+    if (val === -3) return `【传闻】明年${landName}可能被曝土壤污染问题，消息来源：附近居民。`;
+    if (val === -2) return `【传闻】明年${landName}旁边可能要建垃圾站，消息来源：网友爆料。`;
+    if (val === -1) return `【传闻】明年${landName}旁边可能要修高架桥，消息来源：匿名。`;
+    return `【传闻】明年${landName}环境可能保持良好，消息来源：地产中介。`;
+  }
+}
+
+function generateRumors() {
+  rumors = [];
+  game.pendingRumors = [];
+  game.pendingTaxRumors = [];
+  game.rumorRevealed = {};
+
+  const ownedNames = new Set(game.lands.map(l => l.name));
+  const pool = ALL_LAND_NAMES.filter(n => !ownedNames.has(n));
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+
+  const seen = new Set();
+
+  for (let i = 0; i < 2 && i < shuffled.length; i++) {
+    const landName = shuffled[i];
+    const attr = pick(["traffic", "facility", "environment"]);
+    let val;
+    if (attr === "traffic") val = pick([0, 1, 2]);
+    else if (attr === "facility") val = pick([0, 1, 2]);
+    else val = pick([0, -1, -2, -3]);
+    const text = makeFutureRumorText(landName, attr, val);
+    if (seen.has(text)) continue;
+    seen.add(text);
+    const isTrue = Math.random() < 0.5;
+    rumors.push({ text, isTrue });
+    if (isTrue) game.pendingRumors.push({ landName, attr, val });
+  }
+
+  let attempts = 0;
+  while (rumors.length < 4 && attempts < 20) {
+    attempts++;
+    const policy = pick(TAX_POLICIES);
+    const isPositive = Math.random() < 0.5;
+    const isTrue = Math.random() < 0.5;
+    const news = isPositive ? policy.positive : policy.negative;
+    const text = `【传闻】${news.text}${isTrue ? "" : "（未经证实）"} 消息来源：${isTrue ? "接近决策层人士" : "网络传言"}`;
+    if (seen.has(text)) continue;
+    seen.add(text);
+    rumors.push({ text, isTrue, isTax: true });
+    if (isTrue) {
+      game.pendingTaxRumors.push({
+        policyId: policy.id,
+        text: `${policy.name}政策${isPositive ? "放宽" : "收紧"}`,
+        effect: news.effect,
+        isTrue: true
+      });
+    }
+  }
+}
+
+// ============================================================
+// 土地报价
+// ============================================================
+const OFFER_BUYERS = ["恒大", "万科", "碧桂园", "融创", "保利", "招商", "龙湖", "金地"];
+
+function refreshLandOffers() {
+  for (const land of game.lands) {
+    if (land.heldSince === null) { land.offer = null; continue; }
+    if (game.year - land.heldSince < 1) { land.offer = null; continue; }
+    if (Math.random() < 0.6) {
+      const mult = 0.5 + Math.random() * 0.45;
+      const offerPrice = Math.round(land.price * mult);
+      land.offer = {
+        price: offerPrice,
+        from: pick(OFFER_BUYERS) + "地产",
+        diffPct: ((mult - 1) * 100).toFixed(0),
+      };
+    } else {
+      land.offer = null;
+    }
+  }
+}
+
+// ============================================================
+// 特朗普选举
+// ============================================================
+function getCurrentTaxAmount() {
+  let base = 1000;
+  if (game.policy === 1) base = 3000;
+  else if (game.policy === -1) base = 500;
+  return base;
+}
+
+function getElectionMaxBoost() {
+  return TRUMP_MAX_BOOST;
+}
+
+function investElection(amount) {
+  if (game.role !== "trump") return;
+  if (game.trump.inOffice) { log("执政期间无法再参选", "warn"); return; }
+  if (game.trump.lastElectionYear === game.year) { log("今年已经投过选举推广费了", "warn"); return; }
+  if (game.year >= TRUMP_ELECTION_YEAR && game.year !== TRUMP_ELECTION_YEAR) {
+    if (game.trump.lastElectionYear > 0 && game.year - game.trump.lastElectionYear < 4) {
+      log(`距离下次可参选还需 ${4 - (game.year - game.trump.lastElectionYear)} 年`, "warn");
+      return;
+    }
+  }
+
+  const maxInvest = getCurrentTaxAmount() * 10;
+  if (amount < 0 || amount > maxInvest) {
+    log(`投入金额需在 0 ~ ${maxInvest.toFixed(0)} 万之间`, "warn");
+    return;
+  }
+  if (game.cash < amount) { log("现金不足", "warn"); return; }
+
+  game.cash -= amount;
+  if (yearTracker) yearTracker.electionSpend += amount;
+  const boost = Math.min(TRUMP_MAX_BOOST, (amount / maxInvest) * TRUMP_MAX_BOOST);
+  game.trump.successRate = Math.min(1, game.trump.successRate + boost);
+  game.trump.lastElectionYear = game.year;
+
+  log(`🗳️ 投入 ${amount.toFixed(0)} 万选举推广费，当选率 +${(boost*100).toFixed(1)}%，累计成功率 ${(game.trump.successRate*100).toFixed(1)}%`, "ok");
+  render();
+}
+
+function resolveElection() {
+  if (game.role !== "trump") return;
+  if (game.trump.inOffice) {
+    log("当前执政中，跳过选举", "info");
+    return;
+  }
+
+  const rate = game.trump.successRate;
+  const roll = Math.random();
+  log(`🗳️ 第 ${game.year} 年选举结算：成功率 ${(rate*100).toFixed(1)}%，掷骰 ${(roll*100).toFixed(1)}%`, "info");
+
+  if (roll < rate) {
+    game.trump.inOffice = true;
+    game.trump.successRate = 0;
+    log(`🎉 选举成功！当选总统，下一年开始执政！`, "ok");
+    promptPolicyChoice();
+  } else {
+    game.trump.successRate = 0;
+    log(`❌ 选举失败，成功率清零，需重新累积。`, "warn");
+  }
+}
+
+function promptPolicyChoice() {
+  const policies = [
+    { id: "house_price", name: "提高房价", desc: "本回合卖的所有房子贵 50%" },
+    { id: "no_tax", name: "无税收", desc: "本回合不会被收取任何税收" },
+    { id: "fast_builder", name: "疯狂建筑商", desc: "所有建筑商本回合立即完工" },
+    { id: "bank_loan", name: "银行大放贷", desc: "长期贷款直接放款" },
+  ];
+  const el = document.getElementById("trump-panel");
+  let html = `<div class="trump-panel">
+    <b>🎉 你已当选！请选择下一年要执行的政策：</b><br>
+    <div id="policy-list" style="margin-top:10px">`;
+  policies.forEach(p => {
+    html += `<div class="policy-choice" data-pid="${p.id}">
+      <b>${p.name}</b> — ${p.desc}
+    </div>`;
+  });
+  html += `</div></div>`;
+  el.innerHTML = html;
+
+  el.querySelectorAll(".policy-choice").forEach(item => {
+    item.onclick = () => {
+      const pid = item.dataset.pid;
+      game.trump.nextPolicy = pid;
+      log(`📜 已选择政策：${policies.find(p => p.id === pid).name}，下一年执行`, "ok");
+      render();
+    };
+  });
+}
+
+function getTrumpPanelHtml() {
+  const t = game.trump;
+  let html = "";
+
+  if (game.role !== "trump") return "";
+
+  if (t.inOffice) {
+    const policyNames = {
+      house_price: "提高房价（卖房 +50%）",
+      no_tax: "无税收（今年不收税）",
+      fast_builder: "疯狂建筑商（立即完工）",
+      bank_loan: "银行大放贷（长期贷款立即放款）",
+    };
+    html = `<div class="trump-panel">
+      👑 <b>执政中</b> — 当前政策：${t.currentPolicy ? policyNames[t.currentPolicy] : "（未设置）"}<br>
+      执政期间无法再次参选。
+    </div>`;
+  } else if (t.nextPolicy) {
+    const policyNames = {
+      house_price: "提高房价",
+      no_tax: "无税收",
+      fast_builder: "疯狂建筑商",
+      bank_loan: "银行大放贷",
+    };
+    html = `<div class="trump-panel">
+      🎉 你已当选！下一年将执行政策：<b>${policyNames[t.nextPolicy]}</b>
+    </div>`;
+  } else {
+    const maxInvest = getCurrentTaxAmount() * 10;
+    html = `<div class="trump-panel">
+      当前累计成功率：<span class="success-rate">${(t.successRate*100).toFixed(1)}%</span>
+      （每年最高提升 ${(TRUMP_MAX_BOOST*100).toFixed(0)}%，第 ${TRUMP_ELECTION_YEAR} 年结算）<br>
+      <div class="row" style="margin-top:8px">
+        <label>推广费：<input type="number" id="trump-invest" value="${Math.min(maxInvest, 1000)}" min="0" max="${maxInvest}" style="width:100px"> 万</label>
+        <span class="hint">（上限 ${maxInvest.toFixed(0)} 万，与今年税收相关）</span>
+        <button class="buy" id="btn-trump-invest" ${t.lastElectionYear === game.year ? "disabled" : ""}>
+          ${t.lastElectionYear === game.year ? "今年已投入" : "投入推广费"}
+        </button>
+      </div>
+    </div>`;
+  }
+  return html;
+}
+
+function renderTrumpPanel() {
+  if (game.role !== "trump") return;
+  const el = document.getElementById("trump-panel");
+  el.innerHTML = getTrumpPanelHtml();
+  const btn = document.getElementById("btn-trump-invest");
+  if (btn) {
+    btn.onclick = () => {
+      const amount = parseFloat(document.getElementById("trump-invest").value) || 0;
+      investElection(amount);
+    };
+  }
+}
+
+// ============================================================
+// 房价 / 成本
+// ============================================================
+function globalMultiplier() {
+  const m = 1 + game.population * POP_MULT
+              + game.policy * POLICY_MULT
+              + game.demand * DEMAND_MULT;
+  return Math.max(0.3, m);
+}
+
+function calcTruePrice(house) {
+  const base = house.area * SALE_AREA_PRICE;
+  const subtotal = base
+    + SALE_LAYOUT[house.layout] + SALE_FACING[house.facing] + SALE_TYPE[house.type]
+    + TRAFFIC_BONUS[house.landTraffic] + FACILITY_BONUS[house.landFacility]
+    + ENV_BONUS[String(house.landEnvironment)];
+  const typePref = game.typePreference[house.type] || 1.0;
+  let price = subtotal * globalMultiplier() * typePref * taxMultiplier;
+
+  if (game.role === "trump" && game.trump.currentPolicy === "house_price") {
+    price *= 1.5;
+  }
+
+  if (house.scandal) price *= SCANDAL_MULT;
+  return price;
+}
+
+function calcBuildCost(area, layout, facing, type, builder) {
+  let base = area * BUILD_AREA_PRICE + BUILD_LAYOUT[layout] + BUILD_FACING[facing] + BUILD_TYPE[type];
+  let mult = builder.costMult;
+  if (builder.typePrefs && builder.typePrefs[type] !== undefined) mult *= builder.typePrefs[type];
+  return base * mult;
+}
+
+// ============================================================
+// 贷款
+// ============================================================
+function getTotalDebt() {
+  return game.loans.reduce((s, l) => l.status === "active" ? s + l.remaining : s, 0);
+}
+function calcLoanLimit(asset, debt) { return Math.max(0, asset * 1.5 - debt * 0.8); }
+function getPrepYears(amount) {
+  if (amount <= 20000) return 1;
+  if (amount <= 50000) return 2;
+  return 3;
+}
+
+function getEffectiveRate(baseRate) {
+  if (game.role === "xu") return 0;
+  return baseRate;
+}
+
+function applyLoan() {
+  if (game.over || game.phase !== "decision") return;
+  const amount = parseFloat(document.getElementById("loan-amount").value);
+  const type = document.getElementById("loan-type").value;
+  const years = parseInt(document.getElementById("loan-years").value);
+  if (isNaN(amount) || amount <= 0) { log("请输入有效金额", "warn"); return; }
+  const maxLoan = calcLoanLimit(Math.max(getAsset(), 0), getTotalDebt());
+  if (amount > maxLoan) { log(`超过上限 ${maxLoan.toFixed(1)} 万`, "warn"); return; }
+
+  if (type === "short") {
+    const rate = getEffectiveRate(SHORT_RATE);
+    game.cash += amount;
+    if (yearTracker) yearTracker.loanReceived += amount;
+    game.loans.push({ id: Date.now(), type: "short", principal: amount, remaining: amount, rate, status: "active", dueYear: game.year + 1 });
+    log(`🏦 短期贷款 ${amount.toFixed(1)} 万到账，${game.year + 1} 年末还 ${(amount * (1 + rate)).toFixed(1)} 万${rate === 0 ? "（免息）" : ""}`, "ok");
+  } else {
+    const rate = getEffectiveRate(LONG_RATES[years]);
+    let prep = getPrepYears(amount);
+
+    if (game.role === "trump" && game.trump.currentPolicy === "bank_loan") {
+      prep = 0;
+    }
+
+    if (prep === 0) {
+      game.cash += amount;
+      if (yearTracker) yearTracker.loanReceived += amount;
+      game.loans.push({ id: Date.now(), type: "long", principal: amount, remaining: amount, rate, status: "active", prepYearsLeft: 0, repayYears: years, repayYearsLeft: years });
+      log(`🏦 长期贷款 ${amount.toFixed(1)} 万立即放款｜分 ${years} 年还｜利率 ${(rate*100).toFixed(0)}%${rate === 0 ? "（免息）" : ""}`, "ok");
+    } else {
+      game.loans.push({ id: Date.now(), type: "long", principal: amount, remaining: amount, rate, status: "preparing", prepYearsLeft: prep, repayYears: years, repayYearsLeft: years });
+      log(`🏦 长期贷款 ${amount.toFixed(1)} 万｜准备 ${prep} 年｜分 ${years} 年还｜利率 ${(rate*100).toFixed(0)}%${rate === 0 ? "（免息）" : ""}`, "info");
+    }
+  }
+  render();
+}
+
+function processLoanPreparation() {
+  for (const loan of game.loans) {
+    if (loan.status !== "preparing") continue;
+    loan.prepYearsLeft--;
+    if (loan.prepYearsLeft <= 0) {
+      loan.status = "active"; game.cash += loan.principal;
+      if (yearTracker) yearTracker.loanReceived += loan.principal;
+      log(`🏦 长期贷款 ${loan.principal.toFixed(1)} 万已放款`, "ok");
+    } else {
+      log(`🏦 长期贷款 ${loan.principal.toFixed(1)} 万准备中（剩 ${loan.prepYearsLeft} 年）`, "info");
+    }
+  }
+}
+
+function repayLoans() {
+  const toRepay = [];
+  let totalDue = 0;
+  let totalInterest = 0;
+  for (const loan of game.loans) {
+    if (loan.status !== "active") continue;
+    if (loan.type === "short") {
+      if (game.year >= loan.dueYear) {
+        const interest = loan.principal * loan.rate;
+        const due = loan.principal + interest;
+        toRepay.push({ loan, due, interest, desc: "短期贷款本息", short: true });
+        totalDue += due;
+        totalInterest += interest;
+      }
+    } else {
+      const annualPrincipal = loan.principal / loan.repayYears;
+      const interest = loan.remaining * loan.rate;
+      const due = Math.min(annualPrincipal, loan.remaining) + interest;
+      toRepay.push({ loan, due, interest, desc: `长期贷款第 ${loan.repayYears - loan.repayYearsLeft + 1}/${loan.repayYears} 期`, short: false });
+      totalDue += due;
+      totalInterest += interest;
+    }
+  }
+  if (totalDue === 0) { log("今年无需还贷", "info"); return true; }
+
+  if (game.cash < totalDue) {
+    log(`需还贷 ${totalDue.toFixed(1)} 万，现金仅 ${game.cash.toFixed(1)} 万，破产！`, "err");
+    game.cash = 0; game.over = true;
+    endGame("💀 破产了", "无法偿还银行贷款，游戏结束。");
+    return false;
+  }
+  game.cash -= totalDue;
+  if (yearTracker) {
+    yearTracker.loanRepaid += totalDue;
+    yearTracker.loanInterest += totalInterest;
+  }
+  log(`还贷总额：${totalDue.toFixed(1)} 万`, "warn");
+  for (const p of toRepay) {
+    log(`  ${p.desc}：${p.due.toFixed(1)} 万`, "warn");
+    if (p.short) { p.loan.remaining = 0; p.loan.status = "repaid"; }
+    else {
+      const principalPaid = Math.min(p.loan.principal / p.loan.repayYears, p.loan.remaining);
+      p.loan.remaining -= principalPaid;
+      p.loan.repayYearsLeft--;
+      if (p.loan.repayYearsLeft <= 0 || p.loan.remaining <= 0.01) {
+        p.loan.remaining = 0; p.loan.status = "repaid";
+        log(`    ✓ 该长期贷款已还清`, "ok");
+      }
+    }
+  }
+  return true;
+}
+
+function updateLoanPreview() {
+  const amount = parseFloat(document.getElementById("loan-amount").value) || 0;
+  const type = document.getElementById("loan-type").value;
+  const years = parseInt(document.getElementById("loan-years").value);
+  const maxLoan = calcLoanLimit(Math.max(getAsset(), 0), getTotalDebt());
+  let text = `可贷上限：${maxLoan.toFixed(1)} 万`;
+  if (type === "short") {
+    const rate = getEffectiveRate(SHORT_RATE);
+    text += `｜短期：立即放款，${game.year + 1} 年末还 ${(amount * (1 + rate)).toFixed(1)} 万${rate === 0 ? "（免息）" : ""}`;
+  } else {
+    const rate = getEffectiveRate(LONG_RATES[years]);
+    const prep = getPrepYears(amount);
+    text += `｜长期：准备 ${prep} 年，放款后 ${years} 年还清，利率 ${(rate*100).toFixed(0)}%${rate === 0 ? "（免息）" : ""}`;
+  }
+  document.getElementById("loan-preview").textContent = text;
+}
+
+// ============================================================
+// 道具
+// ============================================================
+function buyPaper() {
+  if (game.paperBought) return;
+  if (game.cash < PAPER_COST) { log("现金不足", "warn"); return; }
+  game.cash -= PAPER_COST;
+  game.paperBought = true;
+  if (yearTracker) yearTracker.infoBought += PAPER_COST;
+  log(`🛒 购买「报纸专家」，花费 ${PAPER_COST} 万`, "ok");
+  render();
+}
+
+function buyRumor() {
+  const unlocked = Object.values(game.rumorRevealed).filter(v => v).length;
+  if (rumors.length - unlocked <= 0) { log("全部已解锁", "warn"); return; }
+  if (game.cash < RUMOR_COST) { log("现金不足", "warn"); return; }
+  game.cash -= RUMOR_COST;
+  if (yearTracker) yearTracker.infoBought += RUMOR_COST;
+  for (let i = 0; i < rumors.length; i++) {
+    if (!game.rumorRevealed[i]) {
+      game.rumorRevealed[i] = true;
+      log(`🔍 打探到一条小道消息，花费 ${RUMOR_COST} 万`, "ok");
+      break;
+    }
+  }
+  render();
+}
+
+function buyLandEst() {
+  if (game.landEstBought) return;
+  if (game.year < EST_START_YEAR) { log(`地块估值第 ${EST_START_YEAR} 年才开放`, "warn"); return; }
+  if (game.cash < LAND_EST_COST) { log("现金不足", "warn"); return; }
+  game.cash -= LAND_EST_COST;
+  game.landEstBought = true;
+  if (yearTracker) yearTracker.infoBought += LAND_EST_COST;
+  log(`🛒 购买「地块估值」，花费 ${LAND_EST_COST} 万`, "ok");
+  render();
+}
+
+function buyHouseEst() {
+  if (game.houseEstBought) return;
+  if (game.year < EST_START_YEAR) { log(`预期房价第 ${EST_START_YEAR} 年才开放`, "warn"); return; }
+  if (game.cash < HOUSE_EST_COST) { log("现金不足", "warn"); return; }
+  game.cash -= HOUSE_EST_COST;
+  game.houseEstBought = true;
+  if (yearTracker) yearTracker.infoBought += HOUSE_EST_COST;
+  log(`🛒 购买「预期房价」，花费 ${HOUSE_EST_COST} 万`, "ok");
+  render();
+}
+
+// ============================================================
+// 游戏逻辑
+// ============================================================
+function getAsset() {
+  const landValue = game.lands.reduce((s, l) => s + l.price, 0);
+  const houseValue = game.houses.reduce((s, h) => s + (h.totalCost || 0), 0);
+  return game.cash + landValue + houseValue - getTotalDebt();
+}
+
+function buyLand(idx) {
+  if (game.over || game.phase !== "decision") return;
+  const land = landMarket[idx];
+  if (game.cash < land.price) { log(`现金不足`, "warn"); return; }
+  game.cash -= land.price;
+  land.heldSince = game.year;
+  game.lands.push(land);
+  landMarket.splice(idx, 1);
+  landHistory.push({ area: land.area, traffic: land.traffic, facility: land.facility, environment: land.environment, price: land.price });
+  trainLandModel();
+  if (yearTracker) {
+    yearTracker.landPurchases += land.price;
+    yearTracker.landsBought++;
+  }
+  log(`购买 ${land.name}，花费 ${land.price} 万`, "ok");
+  render();
+}
+
+function acceptOffer(idx) {
+  if (game.over) return;
+  if (idx < 0 || idx >= game.lands.length) return;
+  const land = game.lands[idx];
+  if (!land || !land.offer) { log("该土地当前没有报价", "warn"); return; }
+  const offerPrice = land.offer.price;
+  const from = land.offer.from;
+  const origPrice = land.price;
+  const landName = land.name;
+  const loss = offerPrice - origPrice;
+
+  if (!confirm(`确定以 ${offerPrice} 万卖给 ${from}？\n（原价 ${origPrice} 万，亏损 ${Math.abs(loss).toFixed(1)} 万）`)) return;
+
+  if (idx >= game.lands.length) return;
+  const land2 = game.lands[idx];
+  if (!land2) return;
+
+  game.cash += offerPrice;
+  if (yearTracker) {
+    yearTracker.landSales += offerPrice;
+    yearTracker.landsSold++;
+  }
+  landHistory.push({ area: land2.area, traffic: land2.traffic, facility: land2.facility, environment: land2.environment, price: offerPrice });
+  trainLandModel();
+  log(`🏷️ 止损卖出 ${landName} 给 ${from}，得 ${offerPrice} 万`, "warn");
+  game.lands.splice(idx, 1);
+  render();
+}
+
+function rejectOffer(idx) {
+  if (game.over) return;
+  if (idx < 0 || idx >= game.lands.length) return;
+  const land = game.lands[idx];
+  if (!land) return;
+  log(`拒绝了 ${land.name} 的报价`, "info");
+  land.offer = null;
+  render();
+}
+
+function buildHouse() {
+  if (game.over || game.phase !== "decision") return;
+  const idx = parseInt(document.getElementById("build-land").value);
+  const land = game.lands[idx];
+  if (!land) { log("请选择土地", "warn"); return; }
+
+  const area = parseFloat(document.getElementById("build-area").value);
+  if (isNaN(area) || area < 100 || area > land.area) { log(`面积需在 100 ~ ${land.area}`, "warn"); return; }
+  const layout = document.getElementById("build-layout").value;
+  const facing = document.getElementById("build-facing").value;
+  const type = document.getElementById("build-type").value;
+
+  const builder = getBuilder();
+  if (!builder) { log("请选择建筑商", "warn"); return; }
+  const check = builderCanBuild(builder, layout, type);
+  if (!check.ok) { log(check.msg, "warn"); return; }
+
+  const totalCost = calcBuildCost(area, layout, facing, type, builder);
+  let depositRate = builder.depositRate;
+  if (game.role === "xu") depositRate = 0;
+  const deposit = totalCost * depositRate;
+  const pending = totalCost - deposit;
+  if (game.cash < deposit) { log(`定金不足：需 ${deposit.toFixed(1)} 万`, "warn"); return; }
+  game.cash -= deposit;
+  if (yearTracker) {
+    yearTracker.buildDeposits += deposit;
+    yearTracker.housesBuilt++;
+  }
+
+  game.houses.push({
+    area, layout, facing, type, landName: land.name,
+    landTraffic: land.traffic, landFacility: land.facility, landEnvironment: land.environment,
+    builderId: builder.id, builderName: builder.name,
+    yearsLeft: builder.buildTime, status: "building",
+    totalCost, deposit, pendingCost: pending, scandal: false,
+  });
+  game.lands.splice(idx, 1);
+  log(`在 ${land.name} 建房：${area}㎡ ${layout} ${facing} ${type}`, "ok");
+  log(`  ${builder.name}｜总成本 ${totalCost.toFixed(1)}｜定金 ${deposit.toFixed(1)}${depositRate === 0 && builder.depositRate > 0 ? "（许家印免定金）" : ""}｜尾款 ${pending.toFixed(1)}｜工期 ${builder.buildTime} 年`, "info");
+  render();
+}
+
+// ============================================================
+// 推进一年
+// ============================================================
+function nextYear() {
+  if (game.over || game.phase !== "decision") return;
+  log(`—— 第 ${game.year} 年末结算 ——`, "info");
+
+  if (game.role === "trump" && game.trump.nextPolicy) {
+    game.trump.currentPolicy = game.trump.nextPolicy;
+    game.trump.nextPolicy = null;
+    const policyNames = {
+      house_price: "提高房价（卖房 +50%）",
+      no_tax: "无税收（今年不收税）",
+      fast_builder: "疯狂建筑商（立即完工）",
+      bank_loan: "银行大放贷（长期贷款立即放款）",
+    };
+    log(`📜 特朗普政策生效：${policyNames[game.trump.currentPolicy]}`, "ok");
+  }
+
+  if (game.role === "trump" && game.trump.currentPolicy === "fast_builder") {
+    for (const h of game.houses) {
+      if (h.status === "building") h.yearsLeft = 0;
+    }
+    log(`🏗️ 疯狂建筑商政策：所有在建房屋立即完工！`, "ok");
+  }
+
+  for (const h of game.houses) {
+    if (h.status === "building") {
+      h.yearsLeft--;
+      if (h.yearsLeft <= 0) {
+        h.status = "completed";
+        if (h.pendingCost > 0) {
+          game.cash -= h.pendingCost;
+          if (yearTracker) yearTracker.buildFinal += h.pendingCost;
+          log(`  ${h.landName} 完工，支付尾款 ${h.pendingCost.toFixed(1)} 万`, "warn");
+          h.pendingCost = 0;
+        } else {
+          log(`  ${h.landName} 完工（无尾款）`, "ok");
+        }
+      } else {
+        log(`  ${h.landName} 在建（剩 ${h.yearsLeft} 年）`, "info");
+      }
+    }
+  }
+
+  processLoanPreparation();
+  game.phase = "selling";
+  openSellModal();
+}
+
+function openSellModal() {
+  const completed = game.houses.filter(h => h.status === "completed");
+  if (completed.length === 0) { log("没有可售房产，进入还贷", "warn"); afterSell(); return; }
+  sellSelection = {};
+  game.houses.forEach((h, i) => { if (h.status === "completed") sellSelection[i] = true; });
+  renderSellModal();
+  document.getElementById("sell-modal").classList.remove("hidden");
+}
+
+function renderSellModal() {
+  const list = document.getElementById("sell-list");
+  list.innerHTML = "";
+  let total = 0;
+  game.houses.forEach((h, i) => {
+    if (h.status !== "completed") return;
+    const estPrice = calcTruePrice(h);
+    const checked = sellSelection[i];
+    if (checked) total += estPrice;
+    const div = document.createElement("div");
+    div.className = "sell-item";
+    div.innerHTML = `
+      <input type="checkbox" ${checked ? "checked" : ""} data-idx="${i}">
+      <div class="info">
+        <div><b>${h.landName}</b>｜${h.area}㎡ ${h.layout} ${h.facing} ${h.type}${h.scandal ? ' <span style="color:#f87171">☠️爆雷</span>' : ''}</div>
+        <div style="color:#8b94a7">${h.builderName}｜偏好 ×${(game.typePreference[h.type]||1).toFixed(2)}｜税收 ×${taxMultiplier.toFixed(2)}${game.role === "trump" && game.trump.currentPolicy === "house_price" ? "｜房价×1.5" : ""}</div>
+      </div>
+      <div class="price">${estPrice.toFixed(1)} 万</div>
+    `;
+    div.querySelector("input").onchange = (e) => {
+      sellSelection[i] = e.target.checked;
+      renderSellModal();
+    };
+    list.appendChild(div);
+  });
+  document.getElementById("sell-total").textContent = `预计总收入：${total.toFixed(1)} 万`;
+}
+
+function selectAllSell() {
+  game.houses.forEach((h, i) => { if (h.status === "completed") sellSelection[i] = true; });
+  renderSellModal();
+}
+function deselectAllSell() {
+  game.houses.forEach((h, i) => { if (h.status === "completed") sellSelection[i] = false; });
+  renderSellModal();
+}
+
+function confirmSell() {
+  document.getElementById("sell-modal").classList.add("hidden");
+  let total = 0;
+  const toRemove = [];
+  game.houses.forEach((h, i) => {
+    if (h.status === "completed" && sellSelection[i]) {
+      const base = calcTruePrice(h);
+      const market = 1 + randn() * 0.08;
+      const final = base * market;
+      total += final;
+      houseHistory.push({ area: h.area, layout: h.layout, facing: h.facing, type: h.type, price: final });
+      log(`  卖出 ${h.area}㎡（${h.landName}）：${base.toFixed(1)} → ${final.toFixed(1)} 万`, "ok");
+      toRemove.push(h);
+    }
+  });
+  game.houses = game.houses.filter(h => !toRemove.includes(h));
+  if (toRemove.length === 0) log("未选择出售", "warn");
+  else {
+    game.cash += total;
+    if (yearTracker) {
+      yearTracker.houseSales += total;
+      yearTracker.housesSold = toRemove.length;
+    }
+    log(`售房总收入：${total.toFixed(1)} 万`, "ok");
+    trainHouseModel();
+    log(`📊 房价模型已更新（历史样本 ${houseHistory.length}）`, "info");
+  }
+  afterSell();
+}
+
+function afterSell() {
+  game.phase = "repaying";
+  if (!repayLoans()) return;
+
+  if (game.role === "trump") {
+    if (game.trump.inOffice) {
+      game.trump.inOffice = false;
+      game.trump.currentPolicy = null;
+      log(`👑 特朗普执政结束，恢复选举机制`, "info");
+    } else if (game.year === TRUMP_ELECTION_YEAR) {
+      resolveElection();
+    }
+  }
+
+  // 记录年末快照
+  if (yearTracker) {
+    yearTracker.cashEnd = game.cash;
+    yearTracker.debtEnd = getTotalDebt();
+    yearTracker.landValueEnd = game.lands.reduce((s,l)=>s+l.price,0);
+    yearTracker.houseValueEnd = game.houses.reduce((s,h)=>s+(h.totalCost||0),0);
+    yearTracker.assetEnd = game.cash + yearTracker.landValueEnd + yearTracker.houseValueEnd - yearTracker.debtEnd;
+    yearTracker.yearEndSnapshot = {
+      cash: game.cash,
+      debt: getTotalDebt(),
+      asset: yearTracker.assetEnd,
+      lands: game.lands.length,
+      houses: game.houses.length,
+    };
+  }
+
+  game.year++;
+
+  if (game.role === "trump" && game.trump.currentPolicy === "no_tax") {
+    taxMultiplier = 1.0;
+    log(`💰 无税收政策生效：今年不收任何税收`, "ok");
+  }
+
+  game.paperBought = false;
+  game.rumorRevealed = {};
+  game.landEstBought = false;
+  game.houseEstBought = false;
+
+  checkScandals();
+  refreshLandMarket();
+  refreshBuilders();
+  generateNews();
+  generateRumors();
+  refreshLandOffers();
+
+  if (game.role === "trump") game.trump.currentPolicy = null;
+
+  game.phase = "decision";
+
+  const asset = getAsset();
+  if (asset >= 1000000) { game.over = true; endGame("🎉 恭喜！", "你已成为百亿富翁！"); return; }
+  if (asset <= 0) { game.over = true; endGame("💀 破产了", "净资产归零或为负。"); return; }
+
+  log(`—— 进入第 ${game.year} 年 ——`, "info");
+  if (game.year === EST_START_YEAR) {
+    log(`📢 第 ${EST_START_YEAR} 年起，情报商店开放「地块估值」和「预期房价」`, "info");
+  }
+  render();
+
+  // 弹出年终报告
+  showYearReport();
+}
+
+function endGame(title, text) {
+  document.getElementById("modal-title").textContent = title;
+  document.getElementById("modal-text").textContent = text;
+  document.getElementById("modal-bg").classList.remove("hidden");
+}
+
+// ============================================================
+// 年终结算报告
+// ============================================================
+function showYearReport() {
+  if (!yearTracker) return;
+  const t = yearTracker;
+  const reportYear = t.year;
+  const isPositive = t.assetEnd >= t.assetStart;
+
+  document.getElementById("report-year").textContent =
+    `第 ${reportYear} 年 · 年末结算`;
+
+  // 计算净现金流变化（用现金差额更直观）
+  const cashDelta = t.cashEnd - t.cashStart;
+  const debtDelta = t.debtEnd - t.debtStart;
+  const assetDelta = t.assetEnd - t.assetStart;
+
+  // 收入合计
+  const incomeTotal = t.houseSales + t.landSales + t.loanReceived;
+  // 支出合计（不含还贷，因为还贷是负债减少；但现金流出应包含）
+  const expenseTotal = t.landPurchases + t.buildDeposits + t.buildFinal + t.loanRepaid + t.infoBought + t.electionSpend;
+  // 经营利润（不含融资）：售房 + 卖地 - 买地 - 建房 - 情报 - 选举 - 利息
+  const operatingProfit = t.houseSales + t.landSales
+    - t.landPurchases - t.buildDeposits - t.buildFinal
+    - t.infoBought - t.electionSpend - t.loanInterest;
+
+  // 组装 HTML
+  let html = "";
+
+  // 1. 经营概况
+  html += `<div class="report-section">
+    <h3>📈 经营概况</h3>`;
+  if (t.houseSales > 0) html += row("🏠 售房收入", t.houseSales, "pos");
+  if (t.landSales > 0) html += row("🏞️ 卖地收入", t.landSales, "pos");
+  if (t.loanReceived > 0) html += row("🏦 新增贷款到账", t.loanReceived, "pos");
+  if (t.landPurchases > 0) html += row("💸 购买土地", -t.landPurchases, "neg");
+  if (t.buildDeposits > 0) html += row("🏗️ 建房定金", -t.buildDeposits, "neg");
+  if (t.buildFinal > 0) html += row("🔨 建房尾款", -t.buildFinal, "neg");
+  if (t.loanRepaid > 0) {
+    html += row("🏦 还贷本息", -t.loanRepaid, "neg");
+    if (t.loanInterest > 0) {
+      html += `<div class="report-row" style="padding-left:20px;font-size:12px;border-bottom:none;">
+        <span class="rl" style="color:#8b94a7">↳ 其中利息</span>
+        <span class="rv neg">${fmtSigned(-t.loanInterest)}</span>
+      </div>`;
+    }
+  }
+  if (t.infoBought > 0) html += row("📰 情报支出", -t.infoBought, "neg");
+  if (t.electionSpend > 0) html += row("🗳️ 选举推广", -t.electionSpend, "neg");
+  if (incomeTotal === 0 && expenseTotal === 0) {
+    html += `<div class="report-row"><span class="rl" style="color:#8b94a7">本年无重大经营动作</span><span class="rv neutral">—</span></div>`;
+  }
+  html += `</div>`;
+
+  // 2. 经营利润
+  html += `<div class="report-total">
+    <div class="report-row">
+      <span class="rl">${operatingProfit >= 0 ? "💰 经营利润" : "📉 经营亏损"}</span>
+      <span class="rv big ${operatingProfit >= 0 ? "pos" : "neg"}">${fmtSigned(operatingProfit)}</span>
+    </div>
+    <div class="report-row">
+      <span class="rl" style="font-size:13px;color:#8b94a7">净资产变化</span>
+      <span class="rv ${assetDelta >= 0 ? "pos" : "neg"}" style="font-size:15px;">
+        ${fmtSigned(assetDelta)}
+      </span>
+    </div>
+  </div>`;
+
+  // 3. 资产变动
+  html += `<div class="report-section">
+    <h3>📊 资产变动</h3>
+    ${row("现金", t.cashEnd, cashDelta >= 0 ? "pos" : "neg", cashDelta)}
+    ${row("负债", t.debtEnd, t.debtEnd === 0 ? "neutral" : "neg", debtDelta)}
+    ${row("净资产", t.assetEnd, assetDelta >= 0 ? "pos" : "neg", assetDelta)}
+  </div>`;
+
+  // 4. 事件摘要
+  const events = [];
+  if (t.housesBuilt > 0) events.push(`🏗️ 新开工 ${t.housesBuilt} 套`);
+  if (t.housesSold > 0) events.push(`💰 售出 ${t.housesSold} 套`);
+  if (t.landsBought > 0) events.push(`🏞️ 购入 ${t.landsBought} 块地`);
+  if (t.landsSold > 0) events.push(`🏷️ 卖出 ${t.landsSold} 块地`);
+  if (t.scandals > 0) events.push(`💥 ${t.scandals} 家建筑商爆雷`);
+  if (events.length > 0) {
+    html += `<div class="report-section">
+      <h3>📌 本年事件</h3>
+      ${events.map(e => `<div class="report-row"><span class="rl">${e}</span><span class="rv neutral">—</span></div>`).join("")}
+    </div>`;
+  }
+
+  // 5. 评语
+  let comment = "";
+  let commentClass = "";
+  if (operatingProfit > 0 && assetDelta > 0) {
+    comment = `🎉 经营有方！本年实现经营利润 ${fmt(operatingProfit)}，净资产增长 ${fmt(assetDelta)}。继续保持！`;
+    commentClass = "good";
+  } else if (operatingProfit > 0 && assetDelta <= 0) {
+    comment = `💡 经营有利润，但负债或资产减值拖累了净资产。检查一下贷款和爆雷情况。`;
+    commentClass = "";
+  } else if (operatingProfit < 0 && assetDelta > 0) {
+    comment = `⚠️ 经营亏损 ${fmt(-operatingProfit)}，但净资产仍增长。这可能是贷款或资产重估带来的虚增，注意风险。`;
+    commentClass = "bad";
+  } else if (operatingProfit < 0 && assetDelta <= 0) {
+    comment = `🚨 经营亏损 ${fmt(-operatingProfit)}，净资产缩水 ${fmt(-assetDelta)}。小心现金流断裂！`;
+    commentClass = "bad";
+  } else {
+    comment = `📊 本年经营平稳，没有重大收支。下一年再努力！`;
+    commentClass = "";
+  }
+  html += `<div class="report-comment ${commentClass}">${comment}</div>`;
+
+  document.getElementById("report-body").innerHTML = html;
+
+  // 按钮文字
+  document.getElementById("report-confirm-btn").textContent = `进入第 ${game.year} 年 →`;
+
+  // 显示窗口
+  document.getElementById("report-bg").classList.remove("hidden");
+
+  // 绑定确认：关闭报告，重置 yearTracker 为新年
+  document.getElementById("report-confirm-btn").onclick = () => {
+    document.getElementById("report-bg").classList.add("hidden");
+    resetYearTracker();
+    render();
+  };
+}
+
+function row(label, value, cls, delta) {
+  let deltaStr = "";
+  if (delta !== undefined && Math.abs(delta) > 0.05) {
+    deltaStr = `<span style="font-size:11.5px;opacity:0.75;margin-left:8px;font-weight:normal;color:${delta >= 0 ? 'var(--green)' : 'var(--red)'}">(${delta >= 0 ? '+' : ''}${delta.toFixed(1)})</span>`;
+  }
+  return `<div class="report-row">
+    <span class="rl">${label}</span>
+    <span class="rv ${cls}">${fmtSigned(value)}${deltaStr}</span>
+  </div>`;
+}
+
+// ============================================================
+// 渲染
+// ============================================================
+function log(msg, cls = "") {
+  const el = document.getElementById("log");
+  const div = document.createElement("div");
+  if (cls) div.className = cls;
+  div.textContent = msg;
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+}
+
+function landKnownInfo(land) {
+  const info = [];
+  if (land.revealed.traffic) info.push(`交通:${TRAFFIC_NAME[land.traffic]}`);
+  if (land.revealed.facility) info.push(`配套:${FACILITY_NAME[land.facility]}`);
+  if (land.revealed.environment) info.push(`环境:${ENV_NAME[String(land.environment)]}`);
+  return info.length > 0 ? info.join(" | ") : "暂无消息";
+}
+
+function renderNews() {
+  const el = document.getElementById("news-list");
+  el.innerHTML = "";
+  newsList.forEach(n => {
+    const div = document.createElement("div");
+    div.className = "news-item " + n.type;
+    let impactStr = "";
+    if (game.paperBought) {
+      if (n.impactType === "absolute" && n.impact !== 0) {
+        impactStr = `<span class="impact">[${n.impact > 0 ? "+" : ""}${n.impact}万]</span>`;
+      } else if (n.impactType === "rate") {
+        impactStr = `<span class="impact">[房价 ×${(1 + n.impact).toFixed(2)}]</span>`;
+      } else if (n.impactType === "typePref") {
+        impactStr = `<span class="impact">[房价 ×${n.impact.toFixed(2)}]</span>`;
+      } else if (n.impactType === "tax") {
+        impactStr = `<span class="impact">[房价 ×${n.impact.toFixed(2)}]</span>`;
+        if (n.taxName) impactStr += `<span class="tax-badge">${n.taxName}</span>`;
+      }
+    } else if (n.impactType === "tax" && n.taxName) {
+      impactStr = `<span class="tax-badge">${n.taxName}</span>`;
+    }
+    div.innerHTML = n.text + impactStr;
+    el.appendChild(div);
+  });
+}
+
+function renderRumors() {
+  const el = document.getElementById("rumor-list");
+  el.innerHTML = "";
+  if (rumors.length === 0) {
+    el.innerHTML = '<div class="hint">今年没有小道消息</div>';
+    return;
+  }
+  rumors.forEach((r, i) => {
+    const div = document.createElement("div");
+    if (game.rumorRevealed[i]) {
+      div.className = "news-item rumor";
+      let badge = "";
+      if (r.isTax) badge = ' <span class="tax-badge">税收</span>';
+      div.innerHTML = r.text + badge;
+    } else {
+      div.className = "news-item locked";
+      div.textContent = `🔒 第 ${i + 1} 条小道消息（未解锁，打探需 ${RUMOR_COST} 万）`;
+    }
+    el.appendChild(div);
+  });
+}
+
+function renderItems() {
+  document.getElementById("paper-status").textContent = game.paperBought ? "（已购买）" : "（未购买）";
+  document.getElementById("btn-buy-paper").disabled = game.paperBought || game.cash < PAPER_COST;
+
+  const unlocked = Object.values(game.rumorRevealed).filter(v => v).length;
+  const locked = rumors.length - unlocked;
+  document.getElementById("rumor-lock-count").textContent = locked;
+  document.getElementById("btn-buy-rumor").disabled = locked <= 0 || game.cash < RUMOR_COST;
+
+  const landEstAvailable = game.year >= EST_START_YEAR;
+  const landItem = document.getElementById("item-land-est");
+  const landBtn = document.getElementById("btn-buy-land-est");
+  if (!landEstAvailable) {
+    landItem.classList.add("disabled");
+    landBtn.disabled = true;
+    landBtn.textContent = `第 ${EST_START_YEAR} 年开放`;
+    document.getElementById("land-est-status").textContent = "（未开放）";
+  } else if (game.landEstBought) {
+    landItem.classList.remove("disabled");
+    landBtn.disabled = true;
+    landBtn.textContent = "已购买";
+    document.getElementById("land-est-status").textContent = "（已购买）";
+  } else {
+    landItem.classList.remove("disabled");
+    landBtn.disabled = game.cash < LAND_EST_COST;
+    landBtn.textContent = "购买";
+    document.getElementById("land-est-status").textContent = "（未购买）";
+  }
+
+  const houseEstAvailable = game.year >= EST_START_YEAR;
+  const houseItem = document.getElementById("item-house-est");
+  const houseBtn = document.getElementById("btn-buy-house-est");
+  if (!houseEstAvailable) {
+    houseItem.classList.add("disabled");
+    houseBtn.disabled = true;
+    houseBtn.textContent = `第 ${EST_START_YEAR} 年开放`;
+    document.getElementById("house-est-status").textContent = "（未开放）";
+  } else if (game.houseEstBought) {
+    houseItem.classList.remove("disabled");
+    houseBtn.disabled = true;
+    houseBtn.textContent = "已购买";
+    document.getElementById("house-est-status").textContent = "（已购买）";
+  } else {
+    houseItem.classList.remove("disabled");
+    houseBtn.disabled = game.cash < HOUSE_EST_COST;
+    houseBtn.textContent = "购买";
+    document.getElementById("house-est-status").textContent = "（未购买）";
+  }
+}
+
+function renderBuilders() {
+  const el = document.getElementById("builder-list");
+  el.innerHTML = "";
+  if (activeBuilders.length === 0) {
+    el.innerHTML = '<div class="hint">所有建筑商都爆雷了……</div>';
+    document.getElementById("builder-status").textContent = "";
+    return;
+  }
+  activeBuilders.forEach(b => {
+    const div = document.createElement("div");
+    div.className = "builder-card" + (b.id === game.selectedBuilderId ? " selected" : "");
+    const depositStr = b.depositRate === 0 ? "无定金" : `定金${(b.depositRate * 100).toFixed(0)}%`;
+    const restrictStr = b.restrict
+      ? `限制：${b.restrict.type ? "只接" + b.restrict.type.join("/") : ""}${b.restrict.layout ? "只接" + b.restrict.layout.join("/") : ""}`
+      : "无限制";
+    const prefsStr = b.typePrefs
+      ? "偏好：" + Object.entries(b.typePrefs).map(([k, v]) => `${k}×${v}`).join("，")
+      : "无偏好";
+    div.innerHTML = `
+      <h3>${b.name}</h3>
+      <div class="cond">
+        工期：${b.buildTime} 年｜${depositStr}<br>
+        成本倍率：×${b.costMult.toFixed(2)}<br>
+        ${restrictStr}<br>${prefsStr}
+      </div>
+    `;
+    div.onclick = () => { game.selectedBuilderId = b.id; render(); };
+    el.appendChild(div);
+  });
+
+  const statusParts = [];
+  for (const id in brokeBuilders) {
+    const base = BUILDER_BASE.find(b => b.id === id);
+    if (!base) continue;
+    const remain = brokeBuilders[id] - game.year;
+    if (remain > 0) statusParts.push(`${base.name}（爆雷中，${remain} 年后开业）`);
+  }
+  document.getElementById("builder-status").textContent =
+    statusParts.length > 0 ? "⚠️ " + statusParts.join(" ｜ ") : "";
+}
+
+function renderMyLands() {
+  const el = document.getElementById("my-lands");
+  el.innerHTML = "";
+  if (game.lands.length === 0) { el.innerHTML = '<div class="hint">暂无持有土地</div>'; return; }
+  game.lands.forEach((l, i) => {
+    const div = document.createElement("div");
+    div.className = "land-card";
+    const heldYears = l.heldSince !== null ? game.year - l.heldSince : 0;
+    let offerHtml = "";
+    if (l.offer) {
+      const loss = l.offer.price - l.price;
+      offerHtml = `
+        <div class="offer">
+          <div style="flex:1">
+            💰 <b>${l.offer.from}</b> 出价 <span class="price">${l.offer.price} 万</span>
+            <span style="color:#8b94a7">（原价 ${l.price} 万，${l.offer.diffPct}%｜亏损 ${Math.abs(loss).toFixed(1)} 万）</span>
+          </div>
+          <button class="success tiny btn-accept" data-idx="${i}">止损卖出</button>
+          <button class="ghost tiny btn-reject" data-idx="${i}">拒绝</button>
+        </div>
+      `;
+    } else {
+      offerHtml = `<div class="hint" style="margin-top:6px">${heldYears < 1 ? "需持有满1年才会有人报价" : "今年暂无开发商出价"}</div>`;
+    }
+    let modelEst = "";
+    if (game.landEstBought && game.year >= EST_START_YEAR) {
+      const pred = predictLandPrice(l);
+      if (pred !== null) modelEst = `<div class="est">📊 模型估值：${pred.toFixed(1)} 万（买入价 ${l.price} 万）</div>`;
+    }
+    div.innerHTML = `
+      <div class="info">
+        <b>${l.name}</b>｜${l.area} ㎡｜地价 ${l.price} 万｜持有 ${heldYears} 年<br>
+        <span class="known">${landKnownInfo(l)}</span>
+        ${modelEst}
+      </div>
+      ${offerHtml}
+    `;
+
+    const acceptBtn = div.querySelector(".btn-accept");
+    const rejectBtn = div.querySelector(".btn-reject");
+    if (acceptBtn) {
+      acceptBtn.onclick = (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        acceptOffer(i);
+      };
+    }
+    if (rejectBtn) {
+      rejectBtn.onclick = (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        rejectOffer(i);
+      };
+    }
+
+    el.appendChild(div);
+  });
+}
+
+function renderLoans() {
+  const el = document.getElementById("loan-list");
+  el.innerHTML = "";
+  if (game.loans.length === 0) { el.innerHTML = '<div class="hint">暂无贷款</div>'; return; }
+  game.loans.forEach(l => {
+    const div = document.createElement("div");
+    let cls = "loan-card", status = "";
+    if (l.status === "preparing") { cls += " preparing"; status = `准备中（剩 ${l.prepYearsLeft} 年）`; }
+    else if (l.status === "active") {
+      cls += " active";
+      if (l.type === "short") status = `生效｜${l.dueYear} 年末还 ${(l.principal * (1 + l.rate)).toFixed(1)} 万`;
+      else status = `还款中｜已还 ${l.repayYears - l.repayYearsLeft}/${l.repayYears} 期｜剩本金 ${l.remaining.toFixed(1)} 万`;
+    } else { cls += " repaid"; status = "已还清"; }
+    div.className = cls;
+    div.innerHTML = `<b>${l.type === "short" ? "短期" : "长期"}</b>｜本金 ${l.principal.toFixed(1)} 万｜利率 ${(l.rate*100).toFixed(0)}%${l.rate === 0 ? "（免息）" : ""}<br>
+      <span style="color:#8b94a7">${status}</span>`;
+    el.appendChild(div);
+  });
+}
+
+function renderHouses() {
+  const el = document.getElementById("house-list");
+  el.innerHTML = "";
+  if (game.houses.length === 0) { el.innerHTML = '<div class="hint">暂无房产</div>'; return; }
+  game.houses.forEach(h => {
+    const div = document.createElement("div");
+    if (h.status === "building") {
+      div.className = "house-card building" + (h.scandal ? " scandal" : "");
+      div.innerHTML = `🏗️ <b>${h.landName}</b>｜${h.area}㎡ ${h.layout} ${h.facing} ${h.type}${h.scandal ? ' ☠️爆雷影响' : ''}<br>
+        ${h.builderName}｜剩 ${h.yearsLeft} 年｜尾款 ${h.pendingCost.toFixed(1)} 万`;
+    } else {
+      const estPrice = calcTruePrice(h);
+      div.className = "house-card completed" + (h.scandal ? " scandal" : "");
+      div.innerHTML = `✅ <b>${h.landName}</b>｜${h.area}㎡ ${h.layout} ${h.facing} ${h.type}${h.scandal ? ' ☠️爆雷影响' : ''}<br>
+        ${h.builderName}｜偏好 ×${(game.typePreference[h.type]||1).toFixed(2)}｜税收 ×${taxMultiplier.toFixed(2)}｜预估价 <span style="color:#4ade80">${estPrice.toFixed(1)} 万</span>`;
+    }
+    el.appendChild(div);
+  });
+}
+
+function updateEstimate() {
+  const idx = parseInt(document.getElementById("build-land").value);
+  const land = game.lands[idx];
+  const area = parseFloat(document.getElementById("build-area").value) || 0;
+  const layout = document.getElementById("build-layout").value;
+  const facing = document.getElementById("build-facing").value;
+  const type = document.getElementById("build-type").value;
+
+  const detailEl = document.getElementById("price-detail");
+  detailEl.innerHTML = "";
+
+  if (!land) return;
+
+  if (game.houseEstBought && game.year >= EST_START_YEAR && houseModel) {
+    const basePrice = predictHousePrice(area, layout, facing, type);
+    if (basePrice !== null) {
+      let finalPrice = basePrice * taxMultiplier;
+      let extra = "";
+      if (game.role === "trump" && game.trump.currentPolicy === "house_price") {
+        finalPrice *= 1.5;
+        extra = " × 特朗普房价+50%";
+      }
+      detailEl.innerHTML = `
+        <div class="price-detail">
+          <span class="label">📊 模型预测明细（当前选择）：</span><br>
+          ${area}㎡ ｜ ${layout} ｜ ${facing} ｜ ${type}<br>
+          模型预测价：${basePrice.toFixed(1)} 万 × 税收 ${taxMultiplier.toFixed(2)}${extra} = <b>${finalPrice.toFixed(1)} 万</b>
+        </div>
+      `;
+    }
+  }
+}
+
+function render() {
+  document.getElementById("s-year").textContent = game.year;
+  document.getElementById("s-cash").textContent = fmt(game.cash);
+  document.getElementById("s-debt").textContent = fmt(getTotalDebt());
+  const asset = getAsset();
+  const assetEl = document.getElementById("s-asset");
+  assetEl.textContent = fmt(asset);
+  assetEl.className = "value " + (asset >= 0 ? "pos" : "neg");
+  document.getElementById("s-lands").textContent = game.lands.length;
+  document.getElementById("s-building").textContent = game.houses.filter(h => h.status === "building").length;
+  document.getElementById("s-completed").textContent = game.houses.filter(h => h.status === "completed").length;
+
+  renderTrumpPanel();
+  renderItems();
+  renderNews();
+  renderRumors();
+  renderBuilders();
+  renderHouses();
+  renderMyLands();
+  renderLoans();
+
+  const tbody = document.querySelector("#land-table tbody");
+  tbody.innerHTML = "";
+  const showLandEst = game.landEstBought && game.year >= EST_START_YEAR;
+  landMarket.forEach((l, i) => {
+    let estCell = `<span class="locked-cell">未购买</span>`;
+    if (showLandEst) {
+      const landEst = predictLandPrice(l);
+      if (landEst !== null) {
+        const diff = landEst - l.price;
+        if (diff > 0) estCell = `<span class="good-deal">${landEst.toFixed(1)}万 (+${diff.toFixed(0)})</span>`;
+        else estCell = `<span class="bad-deal">${landEst.toFixed(1)}万 (${diff.toFixed(0)})</span>`;
+      } else {
+        estCell = "—";
+      }
+    } else if (game.year < EST_START_YEAR) {
+      estCell = `<span class="locked-cell">第 ${EST_START_YEAR} 年开放</span>`;
+    }
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${l.name}</td>
+      <td>${l.area} 平米</td>
+      <td>${l.price} 万</td>
+      <td class="est">${estCell}</td>
+      <td class="known">${landKnownInfo(l)}</td>
+      <td><button data-idx="${i}">购买</button></td>
+    `;
+    tr.querySelector("button").onclick = () => buyLand(i);
+    tbody.appendChild(tr);
+  });
+
+  const sel = document.getElementById("build-land");
+  sel.innerHTML = "";
+  if (game.lands.length === 0) {
+    const opt = document.createElement("option");
+    opt.textContent = "（暂无土地）"; opt.value = "";
+    sel.appendChild(opt);
+    document.getElementById("btn-build").disabled = true;
+  } else {
+    document.getElementById("btn-build").disabled = false;
+    game.lands.forEach((l, i) => {
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = `${l.name}（可建 ${l.area} ㎡）`;
+      sel.appendChild(opt);
+    });
+    const firstLand = game.lands[0];
+    const areaInput = document.getElementById("build-area");
+    areaInput.max = firstLand.area;
+    if (!areaInput.value || parseFloat(areaInput.value) > firstLand.area) {
+      areaInput.value = firstLand.area;
+    }
+  }
+  updateEstimate();
+  updateLoanPreview();
+}
+
+// ============================================================
+// 新手引导
+// ============================================================
+(function setupTutorial() {
+  const total = 3;
+  let current = 0;
+  const bg = document.getElementById("tutorial-bg");
+  const prevBtn = document.getElementById("tutorial-prev");
+  const nextBtn = document.getElementById("tutorial-next");
+  const skipBtn = document.getElementById("tutorial-skip");
+  const dots = document.querySelectorAll(".tutorial-progress .dot");
+  const slides = document.querySelectorAll(".tutorial-slide");
+
+  function show(idx) {
+    current = idx;
+    slides.forEach((s, i) => s.classList.toggle("active", i === idx));
+    dots.forEach((d, i) => d.classList.toggle("active", i === idx));
+    prevBtn.disabled = idx === 0;
+    nextBtn.textContent = idx === total - 1 ? "选择角色 →" : "下一步";
+  }
+
+  function close() {
+    bg.style.transition = "opacity 0.3s ease";
+    bg.style.opacity = "0";
+    setTimeout(() => {
+      bg.classList.add("hidden");
+      showRoleSelect();
+    }, 300);
+  }
+
+  prevBtn.onclick = () => { if (current > 0) show(current - 1); };
+  nextBtn.onclick = () => {
+    if (current < total - 1) show(current + 1);
+    else close();
+  };
+  skipBtn.onclick = close;
+
+  show(0);
+})();
+
+// ============================================================
+// 初始化
+// ============================================================
+function init() {
+  initHistoryData();
+  trainLandModel();
+  trainHouseModel();
+  taxMultiplier = 1.0;
+  refreshLandMarket();
+  refreshBuilders();
+  generateNews();
+  generateRumors();
+  resetYearTracker();
+  render();
+
+  setupRoleSelect();
+
+  document.getElementById("btn-build").onclick = buildHouse;
+  document.getElementById("btn-loan").onclick = applyLoan;
+  document.getElementById("btn-next").onclick = nextYear;
+  document.getElementById("btn-buy-paper").onclick = buyPaper;
+  document.getElementById("btn-buy-rumor").onclick = buyRumor;
+  document.getElementById("btn-buy-land-est").onclick = buyLandEst;
+  document.getElementById("btn-buy-house-est").onclick = buyHouseEst;
+
+  document.getElementById("build-land").addEventListener("change", () => {
+    const idx = parseInt(document.getElementById("build-land").value);
+    const land = game.lands[idx];
+    if (land) {
+      const areaInput = document.getElementById("build-area");
+      areaInput.max = land.area;
+      if (!areaInput.value || parseFloat(areaInput.value) > land.area) {
+        areaInput.value = land.area;
+      }
+    }
+    updateEstimate();
+  });
+
+  ["build-area", "build-layout", "build-facing", "build-type"]
+    .forEach(id => document.getElementById(id).addEventListener("input", updateEstimate));
+
+  document.getElementById("loan-type").addEventListener("change", (e) => {
+    document.getElementById("loan-years-label").style.display =
+      e.target.value === "long" ? "flex" : "none";
+    updateLoanPreview();
+  });
+  ["loan-amount", "loan-years"].forEach(id =>
+    document.getElementById(id).addEventListener("input", updateLoanPreview));
+
+  log("欢迎来到房地产大亨！请先选择你的角色。", "info");
+}
+
+init();
+</script>
+</body>
+</html>
